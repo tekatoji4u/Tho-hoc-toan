@@ -1,4 +1,4 @@
-# Đảo Toán Rùa Bi
+# Đảo Toán của Thỏ
 
 Game học Toán lớp 1 cho iPad, bám theo sách **Toán 1 – Kết nối tri thức với cuộc sống**.
 Mỗi chủ đề là một hòn đảo, mỗi bài là một màn chơi ngắn 3–5 phút.
