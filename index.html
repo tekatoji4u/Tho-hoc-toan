@@ -12,13 +12,13 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}</style>
-<title>Đảo Toán Rùa Bi</title>
+<title>Đảo Toán của Thỏ</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap">
 <style>
-/* Layout: one full-screen sea chart. Islands sit on a winding route; each lesson plays on a sand board with the turtle guide above. */
+/* Layout: one full-screen sea chart. Islands sit on a winding route; each lesson plays on a sand board with the rabbit guide above. */
 /* Deliberate single bright theme (a children's game world), colors set explicitly so it reads the same on any host. */
 :root {
   --sea-deep: #0a5d84;
@@ -651,22 +651,28 @@ const sfx = {
 };
 
 /* ================= mascot ================= */
-const MASCOT_SVG = `<svg viewBox="0 0 120 104" aria-hidden="true">
-<ellipse cx="26" cy="84" rx="14" ry="8" fill="#2f9a5a" transform="rotate(-25 26 84)"/>
-<ellipse cx="92" cy="84" rx="14" ry="8" fill="#2f9a5a" transform="rotate(25 92 84)"/>
-<ellipse cx="18" cy="58" rx="19" ry="9" fill="#3fb36b" transform="rotate(-28 18 58)"/>
-<ellipse cx="100" cy="58" rx="19" ry="9" fill="#3fb36b" transform="rotate(28 100 58)"/>
-<ellipse cx="59" cy="68" rx="38" ry="29" fill="#2b7f4f"/>
-<ellipse cx="59" cy="64" rx="33" ry="24" fill="#ffb84d"/>
-<path d="M59 46 l10 6 v11 l-10 6 l-10 -6 v-11z" fill="#ff9a3c"/>
-<path d="M36 60 l8 -4 l8 5 v9 l-8 4 l-8 -5z M66 61 l8 -5 l8 4 v9 l-8 5 l-8 -4z" fill="#ff9a3c"/>
-<circle cx="59" cy="31" r="22" fill="#5fd08a"/>
-<ellipse cx="50" cy="28" rx="7" ry="8" fill="#fff"/><ellipse cx="68" cy="28" rx="7" ry="8" fill="#fff"/>
-<circle cx="51" cy="29" r="4" fill="#17324a"/><circle cx="67" cy="29" r="4" fill="#17324a"/>
-<circle cx="52.5" cy="27" r="1.4" fill="#fff"/><circle cx="68.5" cy="27" r="1.4" fill="#fff"/>
-<circle cx="43" cy="37" r="3.5" fill="#ff8fa3" opacity=".7"/><circle cx="75" cy="37" r="3.5" fill="#ff8fa3" opacity=".7"/>
-<path d="M51 39 q8 7 16 0" stroke="#17324a" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M44 12 q15 -12 30 0 q-15 -4 -30 0z" fill="#ff7a59"/><circle cx="59" cy="5" r="4" fill="#ffc93c"/>
+const MASCOT_SVG = `<svg viewBox="0 0 120 112" aria-hidden="true">
+<g stroke="#cdbfb2" stroke-width="2">
+<ellipse cx="44" cy="24" rx="10" ry="23" fill="#fff" transform="rotate(-14 44 24)"/>
+<ellipse cx="76" cy="24" rx="10" ry="23" fill="#fff" transform="rotate(14 76 24)"/>
+</g>
+<ellipse cx="44" cy="25" rx="4.5" ry="16" fill="#ffb3c4" transform="rotate(-14 44 25)"/>
+<ellipse cx="76" cy="25" rx="4.5" ry="16" fill="#ffb3c4" transform="rotate(14 76 25)"/>
+<g stroke="#cdbfb2" stroke-width="2" fill="#fff">
+<ellipse cx="43" cy="104" rx="11" ry="6"/><ellipse cx="77" cy="104" rx="11" ry="6"/>
+<ellipse cx="60" cy="88" rx="25" ry="19"/>
+</g>
+<ellipse cx="60" cy="92" rx="14" ry="12" fill="#fff4e6"/>
+<circle cx="60" cy="56" r="25" fill="#fff" stroke="#cdbfb2" stroke-width="2"/>
+<path d="M46 76 l14 6 l14 -6 l-3 8 l-11 -2 l-11 2z" fill="#3fa7f5"/><circle cx="60" cy="80" r="3.5" fill="#1f7ae0"/>
+<ellipse cx="51" cy="52" rx="5.5" ry="6.5" fill="#17324a"/><ellipse cx="69" cy="52" rx="5.5" ry="6.5" fill="#17324a"/>
+<circle cx="52.8" cy="49.5" r="2" fill="#fff"/><circle cx="70.8" cy="49.5" r="2" fill="#fff"/>
+<circle cx="43" cy="62" r="4" fill="#ff8fa3" opacity=".6"/><circle cx="77" cy="62" r="4" fill="#ff8fa3" opacity=".6"/>
+<path d="M56.5 60 h7 l-3.5 4z" fill="#ff7a9a"/>
+<rect x="56.8" y="66" width="6.4" height="5" rx="1.2" fill="#fff" stroke="#cdbfb2" stroke-width="1"/><path d="M60 66.2 v4.6" stroke="#cdbfb2" stroke-width="1"/>
+<path d="M52 65 q4 3.5 8 0.5 q4 3 8 -0.5" stroke="#17324a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+<g transform="rotate(35 92 86)"><path d="M86 78 h12 l-6 26z" fill="#ff8a3c" stroke="#e06a20" stroke-width="1.5" stroke-linejoin="round"/><path d="M88 84 h5 M89 90 h4" stroke="#e06a20" stroke-width="1.5" stroke-linecap="round"/><path d="M92 78 l-5 -9 M92 78 l0 -11 M92 78 l5 -9" stroke="#43b866" stroke-width="3" stroke-linecap="round"/></g>
+<ellipse cx="82" cy="90" rx="6" ry="5" fill="#fff" stroke="#cdbfb2" stroke-width="2"/>
 </svg>`;
 function mascotEl() { return h('div', { class: 'mascot', html: MASCOT_SVG }); }
 function react(el, mood) { if (!el) return; el.classList.remove('happy', 'sad'); void el.offsetWidth; el.classList.add(mood); }
@@ -1193,7 +1199,7 @@ const TOPICS = [
     { id: 'b33', no: 33, title: 'Luyện tập chung', sticker: '🦊', goal: 'Bé ôn cộng, trừ và giải bài toán có lời văn.', gen: () => shuffle([qCol('+', '21'), qCol('+', '22'), qCol('-', '21'), qCol('-', '22'), qStory('+'), qStory('-'), qCol(pick(['+', '-']), '22')]) },
   ] },
   { n: 9, name: 'Thời gian. Giờ và lịch', icon: '🕒', grass: '#a66cff', lessons: [
-    { id: 'b34', no: 34, title: 'Xem giờ đúng trên đồng hồ', sticker: '🐰', goal: 'Bé xem giờ đúng: kim dài chỉ số 12, kim ngắn chỉ giờ.', gen: () => shuffle([qClockRead(), qClockRead(), qClockRead(), qClockPick(), qClockPick(), qClockPick()]) },
+    { id: 'b34', no: 34, title: 'Xem giờ đúng trên đồng hồ', sticker: '🦘', goal: 'Bé xem giờ đúng: kim dài chỉ số 12, kim ngắn chỉ giờ.', gen: () => shuffle([qClockRead(), qClockRead(), qClockRead(), qClockPick(), qClockPick(), qClockPick()]) },
     { id: 'b35', no: 35, title: 'Các ngày trong tuần', sticker: '🦉', goal: 'Bé biết một tuần có 7 ngày, hôm qua, hôm nay, ngày mai.', gen: () => shuffle([qWeekFact(), qDayNext(), qDayNext(), qDayNext(), qDayNext(), qDayNext()]) },
     { id: 'b36', no: 36, title: 'Thực hành xem lịch và giờ', sticker: '🐝', goal: 'Bé đọc tờ lịch: ngày mấy, thứ mấy, và xem giờ.', gen: () => shuffle([qCalendar(), qCalendar(), qCalendar(), qCalendar(), qClockRead(), qClockPick()]) },
     { id: 'b37', no: 37, title: 'Luyện tập chung', sticker: '🦄', goal: 'Bé ôn xem đồng hồ, ngày trong tuần và tờ lịch.', gen: () => shuffle([qClockRead(), qClockPick(), qDayNext(), qDayNext(), qWeekFact(), qCalendar(), qCalendar()]) },
@@ -1214,7 +1220,7 @@ function renderTop() {
   topbar.hidden = screenName === 'level' || screenName === 'result';
   document.body.classList.toggle('playing', topbar.hidden);
   topbar.replaceChildren(...[
-    h('div', { class: 'brand' }, h('div', null, h('b', null, 'Đảo Toán Rùa Bi'), h('small', null, 'Toán 1 · Kết nối tri thức với cuộc sống'))),
+    h('div', { class: 'brand' }, h('div', null, h('b', null, 'Đảo Toán của Thỏ'), h('small', null, 'Toán 1 · Kết nối tri thức với cuộc sống'))),
     screenName !== 'map' ? h('button', { class: 'pill', type: 'button', onclick: () => go('map') }, h('span', { class: 'ic' }, '🗺️'), h('span', { class: 'lbl' }, 'Bản đồ')) : null,
     h('span', { class: 'pill', title: 'Tổng số sao', 'data-tour': 'stars' }, h('span', { class: 'ic' }, '⭐'), String(totalStars())),
     h('button', { class: 'pill', type: 'button', 'data-tour': 'stickers', onclick: () => go('stickers') }, h('span', { class: 'ic' }, '📒'), String(store.stickers.length)),
@@ -1262,9 +1268,9 @@ function installHtml() {
     : `<p><b>Trên iPhone, iPad (Safari):</b></p>${iosSteps}<p><b>Trên điện thoại Android:</b></p>${androidSteps}`;
 }
 const TOUR = [
-  { title: 'Chào bé và ba mẹ!', html: '<p>Mình là <b>Rùa Bi</b>. Đảo Toán giúp bé học Toán lớp 1 theo sách <b>Kết nối tri thức với cuộc sống</b>, vừa học vừa chơi.</p><p class="tour-small">Bấm <b>Tiếp</b> để xem cách chơi.</p>', mascot: true },
+  { title: 'Chào bé và ba mẹ!', html: '<p>Mình là <b>bạn Thỏ</b>. Đảo Toán giúp bé học Toán lớp 1 theo sách <b>Kết nối tri thức với cuộc sống</b>, vừa học vừa chơi.</p><p class="tour-small">Bấm <b>Tiếp</b> để xem cách chơi.</p>', mascot: true },
   { sel: '.island', title: 'Bản đồ đảo', html: '<p>Mỗi hòn đảo là một <b>chủ đề</b> trong sách. Chạm vào đảo để xem các bài. Đảo đang sáng là đảo nên học tiếp.</p>' },
-  { title: 'Chơi một bài', html: '<p>Mỗi bài dài <b>3–5 phút</b>, khoảng 6–8 câu. Rùa Bi đọc đề, bấm <b>🔊</b> để nghe lại.</p><p>Bé chạm vào đáp án, hoặc kéo thả đồ vật. Nếu sai 2 lần, đáp án đúng sẽ nhấp nháy để gợi ý.</p>' },
+  { title: 'Chơi một bài', html: '<p>Mỗi bài dài <b>3–5 phút</b>, khoảng 6–8 câu. Thỏ đọc đề, bấm <b>🔊</b> để nghe lại.</p><p>Bé chạm vào đáp án, hoặc kéo thả đồ vật. Nếu sai 2 lần, đáp án đúng sẽ nhấp nháy để gợi ý.</p>' },
   { sel: '[data-tour="stars"]', title: 'Sao', html: '<p>Xong mỗi bài bé được tối đa <b>3 sao</b>. Chơi lại để được thêm sao.</p>' },
   { sel: '[data-tour="stickers"]', title: 'Sổ sticker', html: '<p>Mỗi bài hoàn thành tặng bé một <b>sticker</b> con vật. Chạm để xem sổ sticker.</p>' },
   { sel: '[data-tour="sound"]', title: 'Âm thanh', html: '<p>Bật hoặc tắt giọng đọc và âm thanh. Nếu không nghe thấy giọng đọc, xem phần Cài đặt trong trang Phụ huynh.</p>' },
@@ -1319,10 +1325,10 @@ const ISLAND_ART = (grass) => `<svg class="art" viewBox="0 0 300 200" aria-hidde
 let routeObs = null;
 function renderMap(s) {
   const nx = nextLesson();
-  const say = nx ? `Chào bé! Mình là Rùa Bi. Hôm nay mình ra đảo ${nx.t.n} học bài ${nx.l.no} nhé!` : 'Bé giỏi quá! Bé đã đi hết các đảo đang mở.';
+  const say = nx ? `Chào bé! Mình là bạn Thỏ. Hôm nay mình ra đảo ${nx.t.n} học bài ${nx.l.no} nhé!` : 'Bé giỏi quá! Bé đã đi hết các đảo đang mở.';
   const m = mascotEl();
   m.addEventListener('click', () => { react(m, 'happy'); speak(say); });
-  s.append(h('div', { class: 'map-head' }, m, h('div', { class: 'bubble' }, nx ? `Chào bé! Mình là Rùa Bi. Chọn một hòn đảo để bắt đầu nhé!` : say)));
+  s.append(h('div', { class: 'map-head' }, m, h('div', { class: 'bubble' }, nx ? `Chào bé! Mình là bạn Thỏ. Chọn một hòn đảo để bắt đầu nhé!` : say)));
   const track = h('div', { class: 'track' });
   const route = svgNode('<svg class="route" aria-hidden="true"><path fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-dasharray="2 18" stroke-linecap="round"/></svg>');
   track.append(route);
@@ -1373,7 +1379,7 @@ function renderIsland(s, t) {
 /* ================= level engine ================= */
 let lv = null;
 const TRY_AGAIN = ['Chưa đúng rồi, bé thử lại nhé!', 'Gần đúng rồi, thử lại nào!', 'Không sao đâu, bé thử lần nữa nhé!', 'Bé nhìn kỹ lại một chút nhé!', 'Sai cũng không sao, mình cùng thử lại nào!'];
-const HINT_AGAIN = ['Rùa Bi gợi ý cho bé rồi đó, đáp án đang nhấp nháy!', 'Bé xem ô đang nhấp nháy nhé!'];
+const HINT_AGAIN = ['Thỏ gợi ý cho bé rồi đó, đáp án đang nhấp nháy!', 'Bé xem ô đang nhấp nháy nhé!'];
 const PRAISE = ['Đúng rồi!', 'Giỏi quá!', 'Tuyệt vời!', 'Bé giỏi lắm!', 'Hoan hô bé!', 'Chính xác!', 'Xuất sắc!', 'Bé làm tốt lắm!', 'Đúng rồi, bé thông minh quá!', 'Siêu quá!'];
 const PRAISE_RETRY = ['Đúng rồi! Bé đã cố gắng thử lại, giỏi lắm!', 'Đúng rồi! Kiên trì là giỏi nhất!', 'Đúng rồi! Bé không bỏ cuộc, tuyệt quá!'];
 const STREAK = { 3: 'Ba câu đúng liền rồi!', 5: 'Năm câu đúng liền! Bé siêu quá!', 8: 'Tám câu đúng liền! Bé là nhà toán học nhí!' };
@@ -1450,7 +1456,7 @@ function win(q) {
     moved = true; lv.i++;
     if (lv.i >= lv.qs.length) finish(); else showQ();
   };
-  // move on when Rùa Bi finishes the praise (at least 1.6 s), or after a fallback delay
+  // move on when Thỏ finishes the praise (at least 1.6 s), or after a fallback delay
   const talking = speak(line, () => setTimeout(advance, Math.max(300, 1600 - (Date.now() - t0))));
   setTimeout(advance, talking ? 5000 : 2100);
 }
@@ -1649,7 +1655,7 @@ function finish() {
   const pl = playable(t); const nxt = pl[pl.indexOf(l) + 1];
   const m = mascotEl();
   const title = stars === 3 ? pick(['Tuyệt vời!', 'Xuất sắc!', 'Bé siêu quá!']) : stars === 2 ? pick(['Giỏi lắm!', 'Bé làm tốt lắm!']) : 'Bé đã cố gắng!';
-  const say = stars === 3 ? `${title} Bé được ba sao! Rùa Bi tự hào về bé lắm!`
+  const say = stars === 3 ? `${title} Bé được ba sao! Thỏ tự hào về bé lắm!`
     : stars === 2 ? `${title} Bé được hai sao! Chơi lại để lấy đủ ba sao nhé!`
     : `${title} Bé đã hoàn thành bài ${l.no}. Mỗi lần chơi lại bé sẽ giỏi hơn đó!`;
   const isl = islandDone ? `Bé đã đi hết đảo ${t.n}: ${t.name}!` : '';
