@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Đảo Toán">
+<meta name="theme-color" content="#1a93c2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}</style>
+<title>Đảo Toán Rùa Bi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Layout: one full-screen sea chart. Islands sit on a winding route; each lesson plays on a sand board with the turtle guide above. */
+/* Deliberate single bright theme (a children's game world), colors set explicitly so it reads the same on any host. */
+:root {
+  --sea-deep: #0a5d84;
+  --sea: #1a93c2;
+  --sea-light: #8fdcf2;
+  --foam: #e9fbff;
+  --sand: #ffe6b0;
+  --sand-deep: #f4c97a;
+  --leaf: #43b866;
+  --coral: #ff7a59;
+  --sun: #ffc93c;
+  --berry: #a66cff;
+  --sky: #3fa7f5;
+  --ink: #17324a;
+  --ink-soft: #4a6378;
+  --card: #fffaf0;
+  --good: #26a95f;
+  --bad: #e8574a;
+  --display: "Baloo 2", "Nunito", ui-rounded, system-ui, sans-serif;
+  --body: "Nunito", ui-rounded, system-ui, -apple-system, sans-serif;
+  --r-lg: 28px;
+  --r-md: 20px;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cpath d='M0 20 Q15 10 30 20 T60 20 T90 20 T120 20' fill='none' stroke='%23ffffff' stroke-opacity='.14' stroke-width='3'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--sea) 0%, var(--sea-deep) 100%);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 18px;
+  overflow: hidden;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font-family: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
+#app {
+  height: 100%;
+  display: flex; flex-direction: column;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  box-sizing: border-box;
+}
+/* ---------- top bar ---------- */
+.topbar { display: flex; align-items: center; gap: 10px; padding-block: 10px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--foam); }
+.brand b { font-family: var(--display); font-size: clamp(22px, 3vw, 30px); line-height: 1; letter-spacing: .3px; }
+.brand small { display: block; font-size: 13px; opacity: .85; font-weight: 700; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--card); border: 0; border-radius: 999px;
+  padding: 8px 14px; min-height: 48px; box-sizing: border-box;
+  font-weight: 800; font-size: 18px; box-shadow: 0 4px 0 rgba(0,0,0,.18);
+}
+.pill:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+.pill .ic { font-size: 22px; }
+.pill.quiet { background: rgba(255,255,255,.18); color: var(--foam); box-shadow: none; }
+main { flex: 1; min-height: 0; position: relative; }
+.screen { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 24px; }
+
+/* ---------- mascot ---------- */
+.mascot { width: clamp(84px, 11vw, 120px); flex: none; transform-origin: 50% 90%; }
+.mascot svg { width: 100%; height: auto; display: block; overflow: visible; }
+.mascot.happy { animation: hop .6s ease 2; }
+.mascot.sad { animation: wobble .5s ease; }
+@keyframes hop { 0%,100% { transform: translateY(0) } 40% { transform: translateY(-18px) rotate(-4deg) } }
+@keyframes wobble { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-8deg) } 75% { transform: rotate(8deg) } }
+.bubble {
+  position: relative; background: var(--card); border-radius: var(--r-md);
+  padding: 12px 18px; font-weight: 800; font-size: clamp(20px, 2.6vw, 28px); line-height: 1.25;
+  box-shadow: 0 5px 0 rgba(0,0,0,.15); min-width: 0; text-wrap: balance;
+}
+.bubble::before {
+  content: ""; position: absolute; left: -14px; top: 50%; margin-top: -10px;
+  border: 10px solid transparent; border-right: 14px solid var(--card); border-left: 0;
+}
+
+/* ---------- map ---------- */
+.map-head { display: flex; align-items: center; gap: 14px; max-width: 900px; margin: 4px auto 8px; }
+.map-head .bubble { flex: 1; }
+.track { position: relative; max-width: 900px; margin: 0 auto; padding: 10px 0 40px; display: grid; gap: 6px; }
+.track svg.route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.isl-row { display: flex; }
+.isl-row:nth-child(odd of .isl-row) { justify-content: flex-start; padding-left: 4%; }
+.isl-row:nth-child(even of .isl-row) { justify-content: flex-end; padding-right: 4%; }
+.island {
+  position: relative; border: 0; background: none; padding: 0;
+  width: clamp(200px, 34vw, 300px); display: grid; justify-items: center; text-align: center;
+}
+.island .art { width: 100%; height: auto; display: block; filter: drop-shadow(0 8px 0 rgba(0,0,0,.12)); }
+.island .icon { position: absolute; top: 18%; left: 50%; transform: translateX(-50%); font-size: clamp(48px, 7vw, 68px); }
+.island:not(.soon):active .art { transform: scale(.97); }
+.island .tag {
+  margin-top: -18px; background: var(--card); border-radius: 18px; padding: 8px 14px 10px;
+  box-shadow: 0 4px 0 rgba(0,0,0,.15); display: grid; gap: 2px; max-width: 92%;
+}
+.island .tag .no { font-size: 13px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--ink-soft); }
+.island .tag .nm { font-family: var(--display); font-weight: 700; font-size: clamp(17px, 2.2vw, 21px); line-height: 1.15; text-wrap: balance; }
+.island .tag .st { font-weight: 800; font-size: 15px; color: var(--ink-soft); }
+.island.soon .art, .island.soon .icon { filter: grayscale(.85) opacity(.55); }
+.island.soon .tag { background: rgba(255,250,240,.75); }
+.soon-pill { display: inline-block; background: var(--ink); color: var(--foam); border-radius: 999px; font-size: 12px; font-weight: 800; padding: 2px 10px; margin: 2px auto 0; letter-spacing: .5px; }
+.island.next .art { animation: glow 1.6s ease-in-out infinite; }
+@keyframes glow { 50% { filter: drop-shadow(0 0 18px var(--sun)) drop-shadow(0 8px 0 rgba(0,0,0,.12)); } }
+
+/* ---------- island (lesson list) ---------- */
+.isl-head { display: flex; align-items: center; gap: 14px; max-width: 980px; margin: 4px auto 14px; color: var(--foam); flex-wrap: wrap; }
+.isl-head h1 { font-family: var(--display); font-size: clamp(26px, 4vw, 40px); margin: 0; line-height: 1.05; text-wrap: balance; }
+.isl-head .sub { font-weight: 700; opacity: .9; }
+.lessons { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 16px; }
+.lesson {
+  border: 0; text-align: left; background: var(--sand); border-radius: var(--r-lg);
+  padding: 16px 18px 18px; display: grid; gap: 8px; align-content: start;
+  box-shadow: 0 6px 0 var(--sand-deep); min-height: 170px; position: relative;
+}
+.lesson:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--sand-deep); }
+.lesson .bai { justify-self: start; background: var(--ink); color: var(--foam); font-weight: 800; border-radius: 999px; padding: 3px 12px; font-size: 15px; letter-spacing: .3px; }
+.lesson .tt { font-family: var(--display); font-weight: 700; font-size: 23px; line-height: 1.15; text-wrap: balance; }
+.lesson .stars { font-size: 30px; letter-spacing: 2px; }
+.lesson .stk { position: absolute; right: 14px; top: 10px; font-size: 40px; }
+.lesson.soon { background: rgba(255,250,240,.35); box-shadow: none; color: var(--foam); cursor: default; }
+.lesson.soon .bai { background: rgba(255,255,255,.3); }
+.lesson.next { outline: 5px solid var(--sun); outline-offset: 0; }
+.lesson.next::after { content: "Chơi tiếp ▶"; position: absolute; right: 14px; bottom: 14px; background: var(--coral); color: #fff; font-weight: 800; border-radius: 999px; padding: 4px 12px; font-size: 15px; }
+.star-off { opacity: .28; filter: grayscale(1); }
+
+/* ---------- level ---------- */
+.level { position: absolute; inset: 0; display: flex; flex-direction: column; padding-block: 10px 14px; box-sizing: border-box; }
+.lv-top { display: flex; align-items: center; gap: 12px; }
+.round { width: 60px; height: 60px; border-radius: 50%; border: 0; background: var(--card); font-size: 28px; font-weight: 800; box-shadow: 0 4px 0 rgba(0,0,0,.2); flex: none; display: grid; place-items: center; }
+.round:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.2); }
+.dots { flex: 1; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.dots i { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.28); display: block; }
+.dots i.done { background: var(--sun); box-shadow: inset 0 -3px 0 rgba(0,0,0,.15); }
+.dots i.now { background: var(--foam); transform: scale(1.2); }
+.lv-prompt { display: flex; align-items: center; gap: 18px; margin: 10px auto 6px; max-width: 980px; width: 100%; }
+.lv-prompt .bubble { flex: 1; }
+.stage {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  background: var(--sand); border-radius: 36px; box-shadow: inset 0 -8px 0 var(--sand-deep), 0 8px 0 rgba(0,0,0,.12);
+  max-width: 1040px; width: 100%; margin: 0 auto; box-sizing: border-box;
+  padding: clamp(14px, 2.4vw, 28px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 2.4vh, 28px);
+}
+.board { display: flex; justify-content: center; align-items: center; width: 100%; }
+.options { display: flex; flex-wrap: wrap; gap: clamp(12px, 2vw, 22px); justify-content: center; width: 100%; }
+.opt {
+  border: 0; background: #fff; border-radius: 26px; min-width: clamp(92px, 13vw, 130px); min-height: clamp(92px, 13vw, 130px);
+  font-family: var(--display); font-weight: 800; font-size: clamp(46px, 7vw, 72px); line-height: 1;
+  box-shadow: 0 7px 0 #d9b56c; display: grid; place-items: center; align-content: center; gap: 4px; padding: 10px 14px;
+  transition: background .15s;
+}
+.opt:active { transform: translateY(5px); box-shadow: 0 2px 0 #d9b56c; }
+.opt-sub { font-family: var(--body); font-size: 16px; font-weight: 800; color: var(--ink-soft); }
+.opt.right { background: var(--good); color: #fff; box-shadow: 0 7px 0 #187a43; animation: pop .4s ease; }
+.opt.right .opt-sub { color: #fff; }
+.opt.wrong { background: #f3d4cf; opacity: .55; animation: shake .4s ease; box-shadow: none; }
+.opt.hint { animation: pulse 1s ease-in-out infinite; outline: 5px dashed var(--good); outline-offset: 4px; }
+@keyframes pop { 50% { transform: scale(1.12) } }
+@keyframes shake { 20%,60% { transform: translateX(-9px) } 40%,80% { transform: translateX(9px) } }
+@keyframes pulse { 50% { transform: scale(1.06) } }
+.options.cards .opt { min-width: clamp(150px, 24vw, 230px); min-height: clamp(130px, 18vw, 190px); padding: 14px; }
+.options.rows { flex-direction: column; align-items: stretch; max-width: 760px; }
+.options.rows .opt { min-height: 96px; justify-items: start; padding: 10px 18px; }
+.options.words .opt { font-size: clamp(26px, 3.6vw, 36px); min-width: 220px; min-height: 96px; padding: 10px 26px; }
+.options.shapes .opt { min-width: clamp(130px, 19vw, 180px); min-height: clamp(130px, 19vw, 180px); }
+.options.shapes .opt svg { width: clamp(96px, 14vw, 140px); height: auto; }
+
+/* items */
+.items { display: grid; grid-template-columns: repeat(var(--cols), auto); gap: 6px 10px; justify-content: center; font-size: clamp(40px, 6.4vw, 66px); line-height: 1.1; }
+.items .it { animation: drop .35s ease both; }
+.items.small { font-size: clamp(26px, 3.6vw, 38px); gap: 2px 6px; }
+.items.tiny { font-size: clamp(20px, 2.6vw, 28px); gap: 2px 4px; }
+@keyframes drop { from { transform: translateY(-14px) scale(.6); opacity: 0 } }
+.plate { background: #fff; border-radius: 50%/42%; padding: clamp(22px, 4vw, 44px) clamp(36px, 7vw, 80px); min-width: 220px; min-height: 120px; display: grid; place-items: center; box-shadow: inset 0 -10px 0 #eadfcf, 0 6px 0 rgba(0,0,0,.08); }
+.bignum { font-family: var(--display); font-weight: 800; font-size: clamp(90px, 14vw, 150px); line-height: .9; color: var(--coral); text-shadow: 0 6px 0 rgba(0,0,0,.1); }
+.ear { border: 0; background: #fff; border-radius: 30px; padding: 16px 28px; font-size: 64px; display: grid; justify-items: center; box-shadow: 0 6px 0 #d9b56c; }
+.ear span { font-size: 18px; font-weight: 800; }
+.pairs { display: grid; gap: 10px; }
+.row-items { display: flex; gap: 0; }
+.row-items .cell { width: clamp(46px, 7vw, 72px); text-align: center; font-size: clamp(36px, 5.6vw, 58px); line-height: 1.2; }
+.pairs .row-items { background: #fff; border-radius: 20px; padding: 6px 12px; }
+
+.cmp { display: flex; align-items: center; gap: clamp(10px, 2.4vw, 30px); flex-wrap: wrap; justify-content: center; }
+.cmp-side { background: #fff; border-radius: 26px; padding: 12px 18px; display: grid; justify-items: center; gap: 8px; min-width: 130px; box-shadow: 0 5px 0 rgba(0,0,0,.08); }
+.cmp-side .num { font-family: var(--display); font-weight: 800; font-size: clamp(64px, 9vw, 96px); line-height: 1; }
+.slot { font-family: var(--display); font-weight: 800; display: inline-grid; place-items: center; min-width: 1.4em; min-height: 1.4em; border: 4px dashed var(--sand-deep); border-radius: 20px; color: var(--ink-soft); background: rgba(255,255,255,.6); }
+.cmp > .slot { font-size: clamp(54px, 8vw, 80px); }
+.slot.filled { border-style: solid; border-color: var(--good); color: var(--good); background: #fff; animation: pop .4s ease; }
+
+.split { display: flex; align-items: center; gap: clamp(16px, 4vw, 48px); flex-wrap: wrap; justify-content: center; }
+.counters { display: grid; grid-template-columns: repeat(5, auto); gap: 10px; background: #fff; padding: 16px; border-radius: 24px; }
+.counter { width: clamp(38px, 5.4vw, 54px); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 -5px 0 rgba(0,0,0,.18); max-width: 100%; }
+.counter.a { background: var(--coral); }
+.counter.b { background: var(--sky); }
+.bond { display: grid; justify-items: center; font-family: var(--display); font-weight: 800; }
+.bond .c { width: clamp(76px, 10vw, 100px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: clamp(42px, 6vw, 58px); background: #fff; border: 5px solid var(--ink); box-sizing: border-box; max-width: 100%; }
+.bond .row { display: flex; gap: clamp(30px, 6vw, 60px); }
+.bond .c.a { border-color: var(--coral); }
+.bond .c.slot { border: 5px dashed var(--sky); color: var(--ink-soft); }
+.bond .c.slot.filled { border-style: solid; border-color: var(--good); color: var(--good); }
+.bond svg { width: clamp(120px, 16vw, 160px); height: 40px; }
+
+.add { display: flex; align-items: center; gap: clamp(10px, 2vw, 22px); flex-wrap: wrap; justify-content: center; }
+.grp { background: #fff; border-radius: 24px; padding: 12px 16px; min-width: 90px; display: grid; place-items: center; box-shadow: 0 5px 0 rgba(0,0,0,.08); }
+.grp.arrive .it { animation: swim .9s ease both; }
+@keyframes swim { from { transform: translateX(60px); opacity: 0 } }
+.op { font-family: var(--display); font-weight: 800; font-size: clamp(48px, 7vw, 70px); color: var(--coral); }
+.expr { font-family: var(--display); font-weight: 800; font-size: clamp(52px, 8vw, 84px); line-height: 1; display: flex; align-items: center; gap: .25em; flex-wrap: wrap; justify-content: center; }
+.expr .slot { font-size: 1em; min-width: 1.3em; }
+.col { display: grid; justify-items: center; gap: 16px; }
+.frame { display: grid; grid-template-columns: repeat(5, clamp(40px, 6vw, 60px)); grid-auto-rows: clamp(40px, 6vw, 60px); border: 4px solid var(--ink); border-radius: 10px; background: #fff; }
+.frame span { border: 2px solid #c9d4dd; display: grid; place-items: center; }
+.frame span::after { content: ""; width: 70%; height: 70%; border-radius: 50%; }
+.frame span.a::after { background: var(--coral); }
+.frame span.b::after { background: var(--sky); }
+.frame span.x::after { background: var(--coral); opacity: .35; }
+.frame span.x { background: linear-gradient(45deg, transparent 46%, var(--bad) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, var(--bad) 46% 54%, transparent 54%); }
+.leaving { opacity: .35; animation: away 1.4s ease both; display: inline-block; }
+@keyframes away { from { opacity: 1; transform: none } to { opacity: .3; transform: translateY(-14px) } }
+
+/* drag games */
+.zone { background: var(--sky); border-radius: 30px; min-height: clamp(150px, 22vh, 220px); width: min(100%, 680px); box-sizing: border-box; padding: 14px; display: grid; align-content: start; gap: 6px; box-shadow: inset 0 -10px 0 rgba(0,0,0,.15); position: relative; }
+.zone.basket { background: #d79a55; }
+.zone.vase { background: var(--berry); }
+.zone.coop { background: var(--leaf); }
+.zone .zl { color: #fff; font-weight: 800; font-size: 18px; text-transform: uppercase; letter-spacing: .8px; }
+.zone .zin { display: flex; flex-wrap: wrap; gap: 4px; min-height: 80px; }
+.zone .cnt { position: absolute; right: 14px; top: 10px; background: #fff; border-radius: 999px; font-weight: 800; padding: 2px 12px; font-size: 22px; }
+.zone.over { outline: 5px dashed #fff; outline-offset: -10px; }
+.tray { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 80px; width: 100%; }
+.token { font-size: clamp(46px, 6.6vw, 64px); line-height: 1; padding: 6px; border-radius: 18px; touch-action: none; position: relative; cursor: grab; }
+.dragging { z-index: 60; filter: drop-shadow(0 10px 8px rgba(0,0,0,.25)); cursor: grabbing; }
+.check { border: 0; background: var(--good); color: #fff; font-family: var(--display); font-weight: 800; font-size: 30px; border-radius: 999px; padding: 12px 40px; box-shadow: 0 6px 0 #187a43; min-height: 70px; }
+.check:active { transform: translateY(4px); box-shadow: 0 2px 0 #187a43; }
+
+.bins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 900px; }
+.bin { background: #fff; border-radius: 24px; padding: 10px; min-height: 150px; display: grid; align-content: start; justify-items: center; gap: 4px; border: 4px dashed var(--sand-deep); }
+.bin .lbl { font-weight: 800; font-size: 16px; text-align: center; line-height: 1.15; }
+.bin .ghost { width: 54px; height: 54px; }
+.bin .got { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.bin .got svg { width: 34px; height: 34px; }
+.bin.over { border-color: var(--good); }
+.piece { touch-action: none; position: relative; cursor: grab; line-height: 0; padding: 4px; }
+.piece svg { display: block; }
+
+.puzzle { display: flex; gap: 20px; align-items: center; justify-content: center; flex-wrap: wrap; width: 100%; }
+.pboard { width: min(420px, 82vw, 46vh); aspect-ratio: 1; background: #fff; border-radius: 26px; box-shadow: 0 6px 0 rgba(0,0,0,.08); max-width: 100%; }
+.pboard svg { width: 100%; height: 100%; display: block; }
+.ptray { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; max-width: 460px; min-width: 0; }
+
+.scene { background: #fff; border-radius: 26px; padding: 10px; width: min(100%, 520px); box-sizing: border-box; }
+.scene svg { width: 100%; height: auto; display: block; }
+
+/* result */
+.result { display: grid; justify-items: center; align-content: center; gap: 16px; min-height: 100%; text-align: center; padding-block: 20px; box-sizing: border-box; }
+.result .card { background: var(--card); border-radius: 36px; padding: 26px clamp(20px, 5vw, 50px); display: grid; justify-items: center; gap: 12px; box-shadow: 0 8px 0 rgba(0,0,0,.15); max-width: 560px; width: 100%; box-sizing: border-box; }
+.result h2 { font-family: var(--display); font-size: clamp(30px, 5vw, 44px); margin: 0; line-height: 1.05; text-wrap: balance; }
+.bigstars { font-size: clamp(60px, 10vw, 90px); display: flex; gap: 8px; }
+.bigstars span { animation: starIn .5s cubic-bezier(.3,1.6,.6,1) both; }
+.bigstars span:nth-child(2) { animation-delay: .25s } .bigstars span:nth-child(3) { animation-delay: .5s }
+@keyframes starIn { from { transform: scale(0) rotate(-90deg) } }
+.got-stk { font-size: 80px; animation: starIn .6s .8s cubic-bezier(.3,1.6,.6,1) both; }
+.btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.btn { border: 0; border-radius: 999px; font-family: var(--display); font-weight: 800; font-size: 24px; padding: 12px 26px; min-height: 64px; background: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.18); }
+.btn.main { background: var(--coral); color: #fff; box-shadow: 0 5px 0 #c9553a; }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 80; }
+.confetti i { position: absolute; top: -20px; width: 12px; height: 18px; border-radius: 3px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg) } }
+
+/* stickers + parent */
+.panel { max-width: 980px; margin: 0 auto; background: var(--card); border-radius: 30px; padding: clamp(16px, 3vw, 30px); box-shadow: 0 8px 0 rgba(0,0,0,.15); }
+.panel h1 { font-family: var(--display); margin: 0 0 4px; font-size: clamp(28px, 4vw, 38px); line-height: 1.1; }
+.panel .lead { margin: 0 0 18px; color: var(--ink-soft); font-weight: 700; }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 14px; }
+.stk-cell { background: #fff; border-radius: 22px; padding: 12px 8px; display: grid; justify-items: center; gap: 4px; border: 3px dashed #e5d6b8; }
+.stk-cell .e { font-size: 58px; line-height: 1.1; }
+.stk-cell.no .e { filter: grayscale(1) brightness(0); opacity: .12; }
+.stk-cell.yes { border-style: solid; border-color: var(--sun); }
+.stk-cell small { font-weight: 800; font-size: 13px; color: var(--ink-soft); text-align: center; line-height: 1.2; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.tile { background: #fff; border-radius: 18px; padding: 12px 16px; }
+.tile .v { font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile .k { font-size: 14px; font-weight: 800; color: var(--ink-soft); }
+.tblwrap { overflow-x: auto; background: #fff; border-radius: 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; min-width: 620px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eee3cf; font-variant-numeric: tabular-nums; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--ink-soft); }
+td.topic { background: #fff3d9; font-weight: 800; }
+.flag { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 800; }
+.flag.low { background: #fde0dc; color: #a3342a; }
+.flag.ok { background: #d8f3e3; color: #17683b; }
+.flag.none { background: #eef1f4; color: #5b6b78; }
+.settings { display: grid; gap: 10px; margin-top: 20px; }
+.setrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border-radius: 16px; padding: 12px 16px; flex-wrap: wrap; }
+.setrow p { margin: 2px 0 0; font-size: 14px; color: var(--ink-soft); font-weight: 600; max-width: 60ch; }
+.toggle { border: 0; border-radius: 999px; padding: 8px 18px; font-weight: 800; min-height: 44px; background: #eef1f4; }
+.toggle.on { background: var(--good); color: #fff; }
+.danger { background: #fde0dc; color: #a3342a; }
+.gate { max-width: 460px; margin: 30px auto; text-align: center; }
+.gate input { font-size: 34px; font-family: var(--display); width: 160px; text-align: center; border-radius: 16px; border: 3px solid var(--sand-deep); padding: 6px; margin: 10px 0; }
+.gate .err { color: var(--bad); font-weight: 800; min-height: 24px; }
+.note { font-size: 14px; color: var(--ink-soft); font-weight: 600; margin-top: 16px; line-height: 1.5; }
+
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--foam); font-weight: 800; padding: 12px 22px; border-radius: 999px; z-index: 90; font-size: 18px; max-width: 90vw; text-align: center; }
+
+@media (max-width: 620px) {
+  .bins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brand small { display: none; }
+  .isl-row:nth-child(n) { justify-content: center; padding: 0; }
+}
+@media (max-height: 700px) {
+  .lv-prompt { margin: 6px auto 4px; }
+  .mascot { width: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}
+</style>
+
+<div id="app">
+  <header class="topbar" id="topbar"></header>
+  <main id="main"></main>
+</div>
+
+<script>
+(() => {
+'use strict';
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k === 'style') el.style.cssText = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) {
+    if (c == null || c === false) continue;
+    el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const NUMW = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'];
+
+/* ================= storage ================= */
+const KEY = 'dao-toan-rua-bi-v1';
+function freshStore() { return { lessons: {}, stickers: [], settings: { voice: true, sfx: true }, firstAt: Date.now() }; }
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.lessons) { s.settings = Object.assign({ voice: true, sfx: true }, s.settings); return s; } } catch (e) {}
+  return freshStore();
+}
+let store = load();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+/* ================= voice + sound ================= */
+let viVoice = null, voicesKnown = false;
+const hasTTS = 'speechSynthesis' in window;
+function pickVoice() {
+  try {
+    const vs = speechSynthesis.getVoices();
+    if (vs.length) voicesKnown = true;
+    viVoice = vs.find(v => /^vi([-_]|$)/i.test(v.lang)) || null;
+  } catch (e) {}
+}
+if (hasTTS) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
+function speak(text) {
+  if (!store.settings.voice || !hasTTS) return;
+  if (voicesKnown && !viVoice) return; // no Vietnamese voice: stay quiet rather than mispronounce
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'vi-VN'; if (viVoice) u.voice = viVoice;
+    u.rate = 0.88; u.pitch = 1.1;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function hush() { try { hasTTS && speechSynthesis.cancel(); } catch (e) {} }
+let actx = null;
+function tone(freqs, dur = .14, type = 'sine', gap = .09, vol = .22) {
+  if (!store.settings.sfx) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime + .01;
+    freqs.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = f;
+      const s = t + i * gap;
+      g.gain.setValueAtTime(.0001, s);
+      g.gain.exponentialRampToValueAtTime(vol, s + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, s + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(s); o.stop(s + dur + .05);
+    });
+  } catch (e) {}
+}
+const sfx = {
+  good: () => tone([660, 880, 1320], .18, 'triangle'),
+  bad: () => tone([320, 230], .22, 'sine', .13, .16),
+  pop: () => tone([560], .08, 'triangle', .05, .18),
+  win: () => tone([523, 659, 784, 1047, 1319], .26, 'triangle', .12),
+};
+
+/* ================= mascot ================= */
+const MASCOT_SVG = `<svg viewBox="0 0 120 104" aria-hidden="true">
+<ellipse cx="26" cy="84" rx="14" ry="8" fill="#2f9a5a" transform="rotate(-25 26 84)"/>
+<ellipse cx="92" cy="84" rx="14" ry="8" fill="#2f9a5a" transform="rotate(25 92 84)"/>
+<ellipse cx="18" cy="58" rx="19" ry="9" fill="#3fb36b" transform="rotate(-28 18 58)"/>
+<ellipse cx="100" cy="58" rx="19" ry="9" fill="#3fb36b" transform="rotate(28 100 58)"/>
+<ellipse cx="59" cy="68" rx="38" ry="29" fill="#2b7f4f"/>
+<ellipse cx="59" cy="64" rx="33" ry="24" fill="#ffb84d"/>
+<path d="M59 46 l10 6 v11 l-10 6 l-10 -6 v-11z" fill="#ff9a3c"/>
+<path d="M36 60 l8 -4 l8 5 v9 l-8 4 l-8 -5z M66 61 l8 -5 l8 4 v9 l-8 5 l-8 -4z" fill="#ff9a3c"/>
+<circle cx="59" cy="31" r="22" fill="#5fd08a"/>
+<ellipse cx="50" cy="28" rx="7" ry="8" fill="#fff"/><ellipse cx="68" cy="28" rx="7" ry="8" fill="#fff"/>
+<circle cx="51" cy="29" r="4" fill="#17324a"/><circle cx="67" cy="29" r="4" fill="#17324a"/>
+<circle cx="52.5" cy="27" r="1.4" fill="#fff"/><circle cx="68.5" cy="27" r="1.4" fill="#fff"/>
+<circle cx="43" cy="37" r="3.5" fill="#ff8fa3" opacity=".7"/><circle cx="75" cy="37" r="3.5" fill="#ff8fa3" opacity=".7"/>
+<path d="M51 39 q8 7 16 0" stroke="#17324a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M44 12 q15 -12 30 0 q-15 -4 -30 0z" fill="#ff7a59"/><circle cx="59" cy="5" r="4" fill="#ffc93c"/>
+</svg>`;
+function mascotEl() { return h('div', { class: 'mascot', html: MASCOT_SVG }); }
+function react(el, mood) { if (!el) return; el.classList.remove('happy', 'sad'); void el.offsetWidth; el.classList.add(mood); }
+
+/* ================= content data ================= */
+const THINGS = [
+  { e: '🍎', n: 'quả táo' }, { e: '🐟', n: 'con cá' }, { e: '🦆', n: 'con vịt' }, { e: '🌸', n: 'bông hoa' },
+  { e: '⭐', n: 'ngôi sao' }, { e: '🐞', n: 'con bọ rùa' }, { e: '🍌', n: 'quả chuối' }, { e: '🎈', n: 'quả bóng bay' },
+  { e: '🐥', n: 'con gà con' }, { e: '🍓', n: 'quả dâu tây' }, { e: '🚗', n: 'chiếc ô tô' }, { e: '🦋', n: 'con bướm' },
+];
+const FILLS = [
+  { e: '🐟', n: 'con cá', to: 'bể cá', cls: '' },
+  { e: '🍎', n: 'quả táo', to: 'giỏ', cls: 'basket' },
+  { e: '🌷', n: 'bông hoa', to: 'lọ hoa', cls: 'vase' },
+  { e: '🐥', n: 'con gà con', to: 'chuồng', cls: 'coop' },
+];
+const PAIRS = [
+  { a: '🐰', an: 'thỏ', b: '🥕', bn: 'cà rốt' },
+  { a: '☕', an: 'cốc', b: '🥄', bn: 'thìa' },
+  { a: '🐝', an: 'ong', b: '🌼', bn: 'hoa' },
+  { a: '🐵', an: 'khỉ', b: '🍌', bn: 'chuối' },
+  { a: '🐶', an: 'cún', b: '🦴', bn: 'xương' },
+];
+const LEAVERS = [
+  { e: '🎈', n: 'quả bóng bay', v: 'bay đi' }, { e: '🐦', n: 'con chim', v: 'bay đi' },
+  { e: '🐟', n: 'con cá', v: 'bơi đi' }, { e: '🦆', n: 'con vịt', v: 'bơi đi' },
+];
+const SHAPES = { vuong: 'hình vuông', tron: 'hình tròn', tamgiac: 'hình tam giác', chunhat: 'hình chữ nhật' };
+const SHAPE_KEYS = Object.keys(SHAPES);
+const SCOL = ['#ff7a59', '#ffc93c', '#43b866', '#3fa7f5', '#a66cff', '#ff6fae'];
+
+function shapeSVG(type, color, size = 100, rot = 0, variant = 0) {
+  let body;
+  if (type === 'vuong') body = `<rect x="16" y="16" width="68" height="68" rx="4"/>`;
+  else if (type === 'tron') body = `<circle cx="50" cy="50" r="36"/>`;
+  else if (type === 'tamgiac') body = variant ? `<polygon points="16,14 16,86 86,86"/>` : `<polygon points="50,12 90,86 10,86"/>`;
+  else body = `<rect x="4" y="28" width="92" height="44" rx="4"/>`;
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><g transform="rotate(${rot} 50 50)" fill="${color}" stroke="rgba(0,0,0,.25)" stroke-width="3" stroke-linejoin="round">${body}</g></svg>`;
+}
+function svgNode(str) { const t = document.createElement('template'); t.innerHTML = str.trim(); return t.content.firstChild; }
+
+/* ================= question builders ================= */
+function numOpts(c, lo = 0, hi = 10, k = 3) {
+  const s = new Set([c]);
+  for (const v of shuffle([c - 1, c + 1, c - 2, c + 2, c + 3, c - 3].filter(v => v >= lo && v <= hi))) { if (s.size >= k) break; s.add(v); }
+  return [...s].sort((a, b) => a - b).map(v => ({ label: String(v), value: v }));
+}
+function itemsEl(e, n, cls = '') {
+  const d = h('div', { class: 'items ' + cls, style: `--cols:${n > 5 ? 5 : Math.max(n, 1)}` });
+  for (let i = 0; i < n; i++) d.append(h('span', { class: 'it', style: `animation-delay:${i * 55}ms` }, e));
+  return d;
+}
+function tenFrame(parts) {
+  const f = h('div', { class: 'frame' }); let used = 0;
+  for (const [n, cls] of parts) for (let i = 0; i < n; i++, used++) f.append(h('span', { class: cls }));
+  for (; used < 10; used++) f.append(h('span'));
+  return f;
+}
+
+function qCount(lo, hi) {
+  const n = rand(lo, hi), t = pick(THINGS);
+  return {
+    kind: 'choice', text: `Trên đĩa có mấy ${t.n}?`, say: `Trên đĩa có mấy ${t.n}?`,
+    board: () => h('div', { class: 'plate' }, n ? itemsEl(t.e, n) : ''),
+    options: numOpts(n), answer: n,
+    praise: n ? `Đúng rồi! Có ${n} ${t.n}.` : `Đúng rồi! Đĩa trống, không có ${t.n} nào. Đó là số 0.`,
+  };
+}
+function qPickGroup(lo, hi) {
+  const n = rand(lo, hi), t = pick(THINGS);
+  const others = shuffle([n - 2, n - 1, n + 1, n + 2].filter(v => v >= 1 && v <= 10)).slice(0, 2);
+  return {
+    kind: 'choice', layout: 'cards', text: `Chạm vào nhóm có ${n} ${t.n}.`, say: `Chạm vào nhóm có ${n} ${t.n}.`,
+    board: () => h('div', { class: 'bignum' }, String(n)),
+    options: shuffle([n, ...others]).map(v => ({ label: itemsEl(t.e, v, 'small'), value: v })), answer: n,
+    praise: `Giỏi quá! Nhóm này có ${n} ${t.n}.`,
+  };
+}
+function qListen(lo, hi) {
+  const n = rand(lo, hi);
+  return {
+    kind: 'choice', text: `Số “${NUMW[n]}” ở đâu?`, say: `Chạm vào số ${NUMW[n]}.`,
+    board: () => h('button', { class: 'ear', type: 'button', onclick: () => speak(`Số ${NUMW[n]}`) }, '👂', h('span', null, 'Nghe lại')),
+    options: numOpts(n, 0, 10, 4), answer: n, praise: `Đúng rồi! Đây là số ${NUMW[n]}.`,
+  };
+}
+function qFill(lo, hi) {
+  const n = rand(lo, hi), t = pick(FILLS);
+  return { kind: 'fill', item: t, target: n, tray: Math.min(10, n + rand(2, 4)), text: `Thả ${n} ${t.n} vào ${t.to}.`, say: `Bé hãy thả ${n} ${t.n} vào ${t.to}, rồi bấm nút Xong.`, praise: `Tuyệt vời! Có đúng ${n} ${t.n} trong ${t.to}.` };
+}
+function qMoreLess(mode) {
+  const p = pick(PAIRS); let a = rand(2, 7), b;
+  if (mode === 'equal') b = Math.random() < .5 ? a : a + pick([-1, 1]);
+  else do { b = rand(2, 7); } while (b === a);
+  const row = (e, n) => h('div', { class: 'row-items' }, Array.from({ length: n }, () => h('span', { class: 'cell' }, e)));
+  if (mode === 'equal') {
+    const q = `Số ${p.an} và số ${p.bn} có bằng nhau không?`;
+    return {
+      kind: 'choice', layout: 'words', text: q, say: q + ' Bé hãy nối mỗi con với một đồ vật nhé.',
+      board: () => h('div', { class: 'pairs' }, row(p.a, a), row(p.b, b)),
+      options: [{ label: '= Bằng nhau', value: true }, { label: 'Không bằng nhau', value: false }], answer: a === b,
+      praise: a === b ? `Đúng rồi! ${a} ${p.an}, ${b} ${p.bn}. Bằng nhau.` : `Đúng rồi! ${a} ${p.an}, ${b} ${p.bn}. Không bằng nhau.`,
+    };
+  }
+  const more = mode === 'more';
+  const [w, l] = a > b ? [p.an, p.bn] : [p.bn, p.an];
+  return {
+    kind: 'choice', layout: 'rows', text: more ? 'Hàng nào nhiều hơn?' : 'Hàng nào ít hơn?',
+    say: `${cap(p.an)} hay ${p.bn}, hàng nào ${more ? 'nhiều hơn' : 'ít hơn'}?`,
+    options: [{ label: row(p.a, a), value: 'A' }, { label: row(p.b, b), value: 'B' }],
+    answer: more ? (a > b ? 'A' : 'B') : (a < b ? 'A' : 'B'),
+    praise: more ? `Đúng rồi! ${cap(w)} nhiều hơn ${l}.` : `Đúng rồi! ${cap(l)} ít hơn ${w}.`,
+  };
+}
+function qCompare(pics) {
+  const a = rand(pics ? 1 : 0, pics ? 8 : 10); let b = Math.random() < .22 ? a : rand(pics ? 1 : 0, pics ? 8 : 10);
+  const sign = a > b ? '>' : a < b ? '<' : '=';
+  const word = { '>': 'lớn hơn', '<': 'bé hơn', '=': 'bằng' };
+  const t = pick(THINGS);
+  const side = n => h('div', { class: 'cmp-side' }, h('div', { class: 'num' }, String(n)), pics ? itemsEl(t.e, n, 'tiny') : null);
+  return {
+    kind: 'choice', text: `Chọn dấu: ${a} ? ${b}`, say: `Chọn dấu đúng: ${a} lớn hơn, bé hơn, hay bằng ${b}?`,
+    board: () => h('div', { class: 'cmp' }, side(a), h('div', { class: 'slot' }, '?'), side(b)),
+    options: ['>', '<', '='].map(s => ({ label: s, sub: word[s], value: s })), answer: sign,
+    praise: `Đúng rồi! ${a} ${word[sign]} ${b}.`,
+  };
+}
+function qSplit() {
+  const n = rand(2, 10), a = rand(1, n - 1);
+  return {
+    kind: 'choice', text: `${n} gồm ${a} và mấy?`, say: `${n} gồm ${a} và mấy?`,
+    board: () => h('div', { class: 'split' },
+      h('div', { class: 'counters' }, Array.from({ length: n }, (_, i) => h('span', { class: 'counter ' + (i < a ? 'a' : 'b') }))),
+      h('div', { class: 'bond' }, h('div', { class: 'c' }, String(n)),
+        svgNode('<svg viewBox="0 0 160 40"><path d="M80 2 L30 38 M80 2 L130 38" stroke="#17324a" stroke-width="5" stroke-linecap="round"/></svg>'),
+        h('div', { class: 'row' }, h('div', { class: 'c a' }, String(a)), h('div', { class: 'c slot' }, '?')))),
+    options: numOpts(n - a, 0, n), answer: n - a, praise: `Đúng rồi! ${n} gồm ${a} và ${n - a}.`,
+  };
+}
+function qShapeFind(type) {
+  const cols = shuffle(SCOL);
+  const opts = shuffle(SHAPE_KEYS).map((k, i) => ({ label: svgNode(shapeSVG(k, cols[i], 140, k === 'tron' ? 0 : pick([0, 0, 15, -20, 90]), k === 'tamgiac' ? rand(0, 1) : 0)), value: k }));
+  return { kind: 'choice', layout: 'shapes', text: `Chạm vào ${SHAPES[type]}.`, say: `Chạm vào ${SHAPES[type]}.`, options: opts, answer: type, praise: `Đúng rồi! Đây là ${SHAPES[type]}.` };
+}
+function qShapeCount() {
+  const target = pick(SHAPE_KEYS), n = rand(1, 4), total = rand(7, 9);
+  const kinds = shuffle([...Array(n).fill(target), ...Array.from({ length: total - n }, () => pick(SHAPE_KEYS.filter(k => k !== target)))]);
+  let g = '';
+  kinds.forEach((k, i) => {
+    const cx = (i % 3) * 110 + 60 + rand(-14, 14), cy = Math.floor(i / 3) * 100 + 55 + rand(-10, 10);
+    g += `<g transform="translate(${cx - 40} ${cy - 40}) scale(.8)">${shapeSVG(k, pick(SCOL), 100, k === 'tron' ? 0 : pick([0, 20, -15, 90]), rand(0, 1)).replace(/<\/?svg[^>]*>/g, '')}</g>`;
+  });
+  return {
+    kind: 'choice', text: `Có mấy ${SHAPES[target]}?`, say: `Đếm xem có mấy ${SHAPES[target]}?`,
+    board: () => h('div', { class: 'scene', html: `<svg viewBox="0 0 340 310">${g}</svg>` }),
+    options: numOpts(n, 0, 9), answer: n, praise: `Đúng rồi! Có ${n} ${SHAPES[target]}.`,
+  };
+}
+function qSort() {
+  let pieces;
+  do { pieces = Array.from({ length: 6 }, () => pick(SHAPE_KEYS)); } while (new Set(pieces).size < 3);
+  return { kind: 'sort', pieces: pieces.map(k => ({ type: k, color: pick(SCOL), rot: k === 'tron' ? 0 : pick([0, 15, -20, 90]), v: rand(0, 1) })), text: 'Xếp mỗi hình vào đúng ô.', say: 'Bé hãy kéo mỗi hình vào đúng ô của nó nhé.', praise: 'Giỏi quá! Bé xếp đúng hết rồi.' };
+}
+const PUZZLES = [
+  { name: 'ngôi nhà', slots: [
+    { type: 'tamgiac', x: 50, y: 40, w: 200, h: 90, c: '#ff7a59' },
+    { type: 'vuong', x: 80, y: 130, w: 140, h: 140, c: '#ffc93c' },
+    { type: 'chunhat', x: 130, y: 200, w: 40, h: 70, c: '#a66cff' },
+    { type: 'tron', x: 232, y: 4, w: 56, h: 56, c: '#ff6fae' }] },
+  { name: 'tên lửa', slots: [
+    { type: 'tamgiac', x: 110, y: 14, w: 80, h: 70, c: '#ff7a59' },
+    { type: 'chunhat', x: 110, y: 84, w: 80, h: 150, c: '#3fa7f5' },
+    { type: 'tron', x: 125, y: 110, w: 50, h: 50, c: '#ffc93c' },
+    { type: 'tamgiac', x: 60, y: 184, w: 50, h: 70, c: '#43b866', pts: [[1, 0], [1, 1], [0, 1]] },
+    { type: 'tamgiac', x: 190, y: 184, w: 50, h: 70, c: '#43b866', pts: [[0, 0], [1, 1], [0, 1]] }] },
+  { name: 'ô tô', slots: [
+    { type: 'vuong', x: 100, y: 64, w: 80, h: 80, c: '#3fa7f5' },
+    { type: 'chunhat', x: 30, y: 144, w: 240, h: 70, c: '#ff7a59' },
+    { type: 'tron', x: 52, y: 190, w: 62, h: 62, c: '#17324a' },
+    { type: 'tron', x: 186, y: 190, w: 62, h: 62, c: '#17324a' }] },
+];
+function qPuzzle(p) { return { kind: 'puzzle', design: p, text: `Ghép hình ${p.name}.`, say: `Bé hãy kéo các hình vào đúng chỗ để ghép thành ${p.name}.`, praise: `Tuyệt quá! Bé đã ghép xong ${p.name}.` }; }
+function qAddPic() {
+  const a = rand(1, 6), b = rand(1, Math.min(4, 10 - a)), t = pick(THINGS), s = a + b;
+  return {
+    kind: 'choice', text: `${a} thêm ${b}. Có tất cả mấy?`, say: `Có ${a} ${t.n}, thêm ${b} ${t.n}. Có tất cả mấy ${t.n}?`,
+    board: () => h('div', { class: 'col' }, h('div', { class: 'add' }, h('div', { class: 'grp' }, itemsEl(t.e, a, 'small')), h('div', { class: 'op' }, '+'), h('div', { class: 'grp arrive' }, itemsEl(t.e, b, 'small'))),
+      h('div', { class: 'expr' }, `${a} + ${b} =`, h('span', { class: 'slot' }, '?'))),
+    options: numOpts(s, 0, 10), answer: s, praise: `Đúng rồi! ${a} cộng ${b} bằng ${s}.`,
+  };
+}
+function qAddExpr() {
+  const a = rand(1, 9), b = Math.random() < .15 ? 0 : rand(1, 10 - a), s = a + b;
+  return {
+    kind: 'choice', text: `${a} + ${b} = ?`, say: `${a} cộng ${b} bằng mấy?`,
+    board: () => h('div', { class: 'col' }, h('div', { class: 'expr' }, `${a} + ${b} =`, h('span', { class: 'slot' }, '?')), tenFrame([[a, 'a'], [b, 'b']])),
+    options: numOpts(s, 0, 10), answer: s, praise: `Đúng rồi! ${a} cộng ${b} bằng ${s}.`,
+  };
+}
+function qSubPic() {
+  const t = pick(LEAVERS), n = rand(3, 9), b = rand(1, Math.min(4, n - 1)), r = n - b;
+  return {
+    kind: 'choice', text: `Có ${n}, ${t.v} ${b}. Còn lại mấy?`, say: `Có ${n} ${t.n}, ${b} ${t.n} ${t.v}. Còn lại mấy ${t.n}?`,
+    board: () => {
+      const it = itemsEl(t.e, n);
+      [...it.children].slice(r).forEach(c => c.classList.add('leaving'));
+      return h('div', { class: 'col' }, h('div', { class: 'grp' }, it), h('div', { class: 'expr' }, `${n} − ${b} =`, h('span', { class: 'slot' }, '?')));
+    },
+    options: numOpts(r, 0, 10), answer: r, praise: `Đúng rồi! ${n} trừ ${b} bằng ${r}.`,
+  };
+}
+function qSubExpr() {
+  const n = rand(2, 10), b = Math.random() < .15 ? 0 : rand(1, n), r = n - b;
+  return {
+    kind: 'choice', text: `${n} − ${b} = ?`, say: `${n} trừ ${b} bằng mấy?`,
+    board: () => h('div', { class: 'col' }, h('div', { class: 'expr' }, `${n} − ${b} =`, h('span', { class: 'slot' }, '?')), tenFrame([[r, 'a'], [b, 'x']])),
+    options: numOpts(r, 0, 10), answer: r, praise: `Đúng rồi! ${n} trừ ${b} bằng ${r}.`,
+  };
+}
+
+/* ================= curriculum (Toán 1, Kết nối tri thức với cuộc sống) ================= */
+const TOPICS = [
+  { n: 1, name: 'Các số từ 0 đến 10', icon: '🔢', grass: '#43b866', lessons: [
+    { id: 'b1', no: 1, title: 'Các số 0, 1, 2, 3, 4, 5', sticker: '🐬', gen: () => [qCount(1, 5), qCount(1, 5), qPickGroup(1, 5), qCount(0, 0), qFill(1, 5), qListen(0, 5), qCount(2, 5), qFill(2, 5)] },
+    { id: 'b2', no: 2, title: 'Các số 6, 7, 8, 9, 10', sticker: '🦀', gen: () => [qCount(6, 10), qCount(6, 10), qPickGroup(6, 10), qFill(6, 8), qListen(6, 10), qCount(6, 10), qFill(6, 9), qPickGroup(6, 10)] },
+    { id: 'b3', no: 3, title: 'Nhiều hơn, ít hơn, bằng nhau', sticker: '🐙', gen: () => shuffle(['more', 'less', 'equal', 'more', 'less', 'equal']).map(qMoreLess) },
+    { id: 'b4', no: 4, title: 'So sánh số', sticker: '🐳', gen: () => [qCompare(true), qCompare(true), qCompare(true), qCompare(true), qCompare(false), qCompare(false)] },
+    { id: 'b5', no: 5, title: 'Mấy và mấy', sticker: '🦑', gen: () => Array.from({ length: 6 }, qSplit) },
+    { id: 'b6', no: 6, title: 'Luyện tập chung', sticker: '🐠', gen: () => shuffle([qCount(0, 10), qFill(3, 8), qMoreLess(pick(['more', 'less'])), qCompare(true), qCompare(false), qSplit(), qListen(0, 10), qPickGroup(1, 10)]) },
+  ] },
+  { n: 2, name: 'Làm quen với một số hình phẳng', icon: '🔺', grass: '#ffb84d', lessons: [
+    { id: 'b7', no: 7, title: 'Hình vuông, hình tròn, hình tam giác, hình chữ nhật', sticker: '🦜', gen: () => [...shuffle(SHAPE_KEYS).map(qShapeFind), qSort(), qShapeCount(), qShapeCount()] },
+    { id: 'b8', no: 8, title: 'Thực hành lắp ghép, xếp hình', sticker: '🦩', gen: () => shuffle(PUZZLES).map(qPuzzle) },
+    { id: 'b9', no: 9, title: 'Luyện tập chung', sticker: '🐧', gen: () => shuffle([qShapeFind(pick(SHAPE_KEYS)), qShapeFind(pick(SHAPE_KEYS)), qShapeCount(), qShapeCount(), qSort(), qPuzzle(pick(PUZZLES))]) },
+  ] },
+  { n: 3, name: 'Phép cộng, phép trừ trong phạm vi 10', icon: '➕', grass: '#a66cff', lessons: [
+    { id: 'b10', no: 10, title: 'Phép cộng trong phạm vi 10', sticker: '🦭', gen: () => [qAddPic(), qAddPic(), qAddExpr(), qAddPic(), qAddExpr(), qAddPic(), qAddExpr()] },
+    { id: 'b11', no: 11, title: 'Phép trừ trong phạm vi 10', sticker: '🦈', gen: () => [qSubPic(), qSubPic(), qSubExpr(), qSubPic(), qSubExpr(), qSubPic(), qSubExpr()] },
+    { id: 'b12', no: 12, title: 'Bảng cộng, bảng trừ trong phạm vi 10', soon: true },
+    { id: 'b13', no: 13, title: 'Luyện tập chung', soon: true },
+  ] },
+  { n: 4, name: 'Làm quen với một số hình khối', icon: '🧊', grass: '#3fa7f5', soon: true },
+  { n: 6, name: 'Các số đến 100', icon: '💯', grass: '#ff6fae', soon: true },
+  { n: 7, name: 'Độ dài và đo độ dài', icon: '📏', grass: '#43b866', soon: true },
+  { n: 8, name: 'Phép cộng, phép trừ (không nhớ) trong phạm vi 100', icon: '🧮', grass: '#ffb84d', soon: true },
+  { n: 9, name: 'Thời gian. Giờ và lịch', icon: '🕒', grass: '#a66cff', soon: true },
+];
+const playable = t => (t.lessons || []).filter(l => !l.soon);
+const ALL_LESSONS = TOPICS.flatMap(t => playable(t).map(l => ({ t, l })));
+const best = id => (store.lessons[id] || {}).best || 0;
+const topicStars = t => playable(t).reduce((s, l) => s + best(l.id), 0);
+const totalStars = () => ALL_LESSONS.reduce((s, x) => s + best(x.l.id), 0);
+const nextLesson = () => ALL_LESSONS.find(x => !best(x.l.id));
+
+/* ================= shell ================= */
+const main = $('#main'), topbar = $('#topbar');
+let screenName = 'map';
+function toast(msg) { const t = h('div', { class: 'toast', role: 'status' }, msg); document.body.append(t); setTimeout(() => t.remove(), 2200); }
+function renderTop() {
+  topbar.hidden = screenName === 'level' || screenName === 'result';
+  topbar.replaceChildren(...[
+    h('div', { class: 'brand' }, h('div', null, h('b', null, 'Đảo Toán Rùa Bi'), h('small', null, 'Toán 1 · Kết nối tri thức với cuộc sống'))),
+    screenName !== 'map' ? h('button', { class: 'pill', type: 'button', onclick: () => go('map') }, h('span', { class: 'ic' }, '🗺️'), 'Bản đồ') : null,
+    h('span', { class: 'pill', title: 'Tổng số sao' }, h('span', { class: 'ic' }, '⭐'), String(totalStars())),
+    h('button', { class: 'pill', type: 'button', onclick: () => go('stickers') }, h('span', { class: 'ic' }, '📒'), String(store.stickers.length)),
+    h('button', { class: 'pill quiet', type: 'button', 'aria-label': store.settings.voice ? 'Tắt tiếng' : 'Bật tiếng', onclick: () => { store.settings.voice = store.settings.sfx = !(store.settings.voice || store.settings.sfx); if (!store.settings.voice) hush(); save(); renderTop(); } }, h('span', { class: 'ic' }, (store.settings.voice || store.settings.sfx) ? '🔊' : '🔇')),
+    h('button', { class: 'pill quiet', type: 'button', onclick: () => go('parent') }, h('span', { class: 'ic' }, '👪'), 'Phụ huynh'),
+  ].filter(Boolean));
+}
+function clearFx() { document.querySelectorAll('.confetti').forEach(c => c.remove()); }
+function go(name, arg) {
+  hush(); clearFx(); screenName = name; renderTop();
+  const s = h('div', { class: 'screen' });
+  main.replaceChildren(s);
+  ({ map: renderMap, island: renderIsland, stickers: renderStickers, parent: renderParent })[name](s, arg);
+}
+
+/* ================= map ================= */
+const ISLAND_ART = (grass) => `<svg class="art" viewBox="0 0 300 200" aria-hidden="true">
+<ellipse cx="150" cy="130" rx="146" ry="62" fill="#bdeefa" opacity=".55"/>
+<path d="M28 128 C30 82 92 60 150 62 C214 60 274 84 272 128 C270 166 210 180 150 178 C88 180 26 168 28 128Z" fill="#ffe6b0"/>
+<path d="M54 118 C58 84 104 70 150 72 C200 70 244 86 246 116 C246 142 204 152 150 150 C98 152 52 144 54 118Z" fill="${grass}"/>
+<path d="M66 116 C80 96 120 88 150 90" stroke="#fff" stroke-opacity=".35" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>`;
+let routeObs = null;
+function renderMap(s) {
+  const nx = nextLesson();
+  const say = nx ? `Chào bé! Mình là Rùa Bi. Hôm nay mình ra đảo ${nx.t.n} học bài ${nx.l.no} nhé!` : 'Bé giỏi quá! Bé đã đi hết các đảo đang mở.';
+  const m = mascotEl();
+  m.addEventListener('click', () => { react(m, 'happy'); speak(say); });
+  s.append(h('div', { class: 'map-head' }, m, h('div', { class: 'bubble' }, nx ? `Chào bé! Mình là Rùa Bi. Chọn một hòn đảo để bắt đầu nhé!` : say)));
+  const track = h('div', { class: 'track' });
+  const route = svgNode('<svg class="route" aria-hidden="true"><path fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-dasharray="2 18" stroke-linecap="round"/></svg>');
+  track.append(route);
+  TOPICS.forEach(t => {
+    const total = playable(t).length * 3, got = topicStars(t);
+    const isNext = nx && nx.t === t;
+    const btn = h('button', { class: 'island' + (t.soon ? ' soon' : '') + (isNext ? ' next' : ''), type: 'button', onclick: () => {
+      if (t.soon) { toast(`Đảo “${t.name}” sắp mở!`); speak('Đảo này sắp mở. Bé chơi các đảo khác trước nhé!'); return; }
+      go('island', t);
+    } },
+      svgNode(ISLAND_ART(t.grass)), h('span', { class: 'icon' }, t.icon),
+      h('span', { class: 'tag' }, h('span', { class: 'no' }, `Chủ đề ${t.n}`), h('span', { class: 'nm' }, t.name),
+        t.soon ? h('span', { class: 'soon-pill' }, 'SẮP CÓ') : h('span', { class: 'st' }, `⭐ ${got}/${total}`)));
+    track.append(h('div', { class: 'isl-row' }, btn));
+  });
+  s.append(track);
+  const draw = () => {
+    const tr = track.getBoundingClientRect();
+    const pts = [...track.querySelectorAll('.island .art')].map(a => { const r = a.getBoundingClientRect(); return [r.left - tr.left + r.width / 2, r.top - tr.top + r.height * .6]; });
+    if (!pts.length) return;
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const my = (y0 + y1) / 2; d += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`; }
+    route.firstChild.setAttribute('d', d);
+  };
+  requestAnimationFrame(draw);
+  if (routeObs) routeObs.disconnect();
+  if ('ResizeObserver' in window) { routeObs = new ResizeObserver(() => requestAnimationFrame(draw)); routeObs.observe(track); }
+}
+
+/* ================= island ================= */
+function renderIsland(s, t) {
+  s.append(h('div', { class: 'isl-head' }, h('span', { style: 'font-size:56px' }, t.icon), h('div', null, h('div', { class: 'sub' }, `Chủ đề ${t.n}`), h('h1', null, t.name))));
+  const nx = playable(t).find(l => !best(l.id));
+  const grid = h('div', { class: 'lessons' });
+  t.lessons.forEach(l => {
+    const b = best(l.id), has = store.stickers.includes(l.sticker);
+    grid.append(h('button', { class: 'lesson' + (l.soon ? ' soon' : '') + (nx === l ? ' next' : ''), type: 'button', onclick: () => {
+      if (l.soon) { toast('Bài này sắp có!'); return; }
+      startLesson(t, l);
+    } },
+      h('span', { class: 'bai' }, `Bài ${l.no}`), h('span', { class: 'tt' }, l.title),
+      l.soon ? h('span', { style: 'font-weight:800' }, 'Sắp có') : h('span', { class: 'stars' }, [0, 1, 2].map(i => h('span', { class: i < b ? '' : 'star-off' }, '⭐'))),
+      has ? h('span', { class: 'stk' }, l.sticker) : null));
+  });
+  s.append(grid);
+}
+
+/* ================= level engine ================= */
+let lv = null;
+const TRY_AGAIN = ['Chưa đúng rồi, bé thử lại nhé!', 'Gần đúng rồi, thử lại nào!', 'Không sao, bé thử lần nữa nhé!'];
+function startLesson(t, l) {
+  hush(); clearFx(); screenName = 'level'; renderTop();
+  lv = { t, l, qs: l.gen(), i: 0, mistakes: 0, firstTry: 0, t0: Date.now() };
+  const root = h('div', { class: 'level' });
+  const m = mascotEl();
+  const bubble = h('div', { class: 'bubble', 'aria-live': 'polite' });
+  const dots = h('div', { class: 'dots', 'aria-hidden': 'true' });
+  root.append(
+    h('div', { class: 'lv-top' },
+      h('button', { class: 'round', type: 'button', 'aria-label': 'Thoát bài', onclick: () => go('island', t) }, '✕'),
+      dots,
+      h('button', { class: 'round', type: 'button', 'aria-label': 'Nghe lại', onclick: () => speak(lv.qs[lv.i].say) }, '🔊')),
+    h('div', { class: 'lv-prompt' }, m, bubble),
+    h('div', { class: 'stage' }));
+  main.replaceChildren(root);
+  Object.assign(lv, { root, m, bubble, dots, stage: $('.stage', root) });
+  m.addEventListener('click', () => speak(lv.qs[lv.i].say));
+  showQ();
+}
+function showQ() {
+  const q = lv.qs[lv.i];
+  lv.qMiss = 0; lv.locked = false;
+  lv.dots.replaceChildren(...lv.qs.map((_, i) => h('i', { class: i < lv.i ? 'done' : i === lv.i ? 'now' : '' })));
+  lv.bubble.textContent = q.text;
+  lv.stage.replaceChildren(); lv.stage.scrollTop = 0;
+  ({ choice: runChoice, fill: runFill, sort: runSort, puzzle: runPuzzle })[q.kind](q, lv.stage);
+  speak(q.say);
+}
+function miss(msg) {
+  lv.mistakes++; lv.qMiss++;
+  sfx.bad(); react(lv.m, 'sad');
+  const say = msg || pick(TRY_AGAIN);
+  lv.bubble.textContent = say; speak(say);
+}
+function win(q) {
+  if (lv.locked) return;
+  lv.locked = true;
+  if (lv.qMiss === 0) lv.firstTry++;
+  sfx.good(); react(lv.m, 'happy');
+  lv.bubble.textContent = q.praise; speak(q.praise);
+  lv.stage.querySelectorAll('.slot').forEach(sl => { sl.textContent = String(q.answer); sl.classList.add('filled'); });
+  const cur = lv;
+  setTimeout(() => {
+    if (lv !== cur || screenName !== 'level') return;
+    lv.i++;
+    if (lv.i >= lv.qs.length) finish(); else showQ();
+  }, 2100);
+}
+function runChoice(q, stage) {
+  if (q.board) stage.append(h('div', { class: 'board' }, q.board()));
+  const opts = h('div', { class: 'options ' + (q.layout || 'nums') });
+  let right = null;
+  q.options.forEach(o => {
+    const b = h('button', { class: 'opt', type: 'button' }, o.label.nodeType ? o.label : h('span', null, o.label), o.sub ? h('span', { class: 'opt-sub' }, o.sub) : null);
+    if (o.value === q.answer) right = b;
+    b.addEventListener('click', () => {
+      if (lv.locked || b.disabled) return;
+      if (o.value === q.answer) { b.classList.add('right'); win(q); }
+      else { b.classList.add('wrong'); b.disabled = true; miss(); if (lv.qMiss >= 2 && right) right.classList.add('hint'); }
+    });
+    opts.append(b);
+  });
+  stage.append(opts);
+}
+
+/* drag helper: moves the element with the finger; onDrop(x,y) returns true when it was accepted */
+function draggable(el, { onDrop, onTap, onMove }) {
+  el.addEventListener('pointerdown', e => {
+    if (lv.locked || el.dataset.done) return;
+    e.preventDefault();
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    const sx = e.clientX, sy = e.clientY; let moved = false;
+    el.classList.add('dragging'); el.style.transition = 'none';
+    const move = ev => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (Math.hypot(dx, dy) > 10) moved = true;
+      if (moved) { el.style.transform = `translate(${dx}px,${dy}px) scale(1.1)`; onMove && onMove(ev.clientX, ev.clientY); }
+    };
+    const end = ev => {
+      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end);
+      el.classList.remove('dragging'); onMove && onMove(-1, -1);
+      if (ev.type === 'pointercancel') { el.style.transform = ''; return; }
+      if (!moved) { el.style.transform = ''; onTap && onTap(); return; }
+      const ok = onDrop ? onDrop(ev.clientX, ev.clientY) : false;
+      if (ok) { el.style.transform = ''; }
+      else { el.style.transition = 'transform .25s ease'; el.style.transform = ''; }
+    };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  });
+}
+const inside = (el, x, y) => { const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+
+function runFill(q, stage) {
+  const it = q.item;
+  const zin = h('div', { class: 'zin' });
+  const cnt = h('span', { class: 'cnt', hidden: true }, '0');
+  const zone = h('div', { class: 'zone ' + it.cls }, h('span', { class: 'zl' }, it.to), cnt, zin);
+  const tray = h('div', { class: 'tray' });
+  const upd = () => { cnt.textContent = String(zin.children.length); if (lv.qMiss >= 2) cnt.hidden = false; };
+  const moveTo = (tok, dest) => { dest.append(tok); sfx.pop(); upd(); };
+  for (let i = 0; i < q.tray; i++) {
+    const tok = h('span', { class: 'token', role: 'button', 'aria-label': it.n }, it.e);
+    draggable(tok, {
+      onTap: () => moveTo(tok, tok.parentNode === zin ? tray : zin),
+      onDrop: (x, y) => {
+        if (tok.parentNode === tray && inside(zone, x, y)) { moveTo(tok, zin); return true; }
+        if (tok.parentNode === zin && !inside(zone, x, y)) { moveTo(tok, tray); return true; }
+        return false;
+      },
+      onMove: (x, y) => zone.classList.toggle('over', inside(zone, x, y)),
+    });
+    tray.append(tok);
+  }
+  const check = h('button', { class: 'check', type: 'button' }, 'Xong ✓');
+  check.addEventListener('click', () => {
+    if (lv.locked) return;
+    const c = zin.children.length;
+    if (c === q.target) { win(q); return; }
+    miss(c === 0 ? `Bé chưa thả ${it.n} nào. Cần ${q.target} ${it.n} nhé!` : `Trong ${it.to} đang có ${c} ${it.n}. Cần ${q.target} ${it.n} cơ. Bé đếm lại nhé!`);
+    upd();
+  });
+  stage.append(zone, tray, check);
+}
+
+function runSort(q, stage) {
+  const bins = h('div', { class: 'bins' });
+  const binEls = SHAPE_KEYS.map(k => {
+    const got = h('div', { class: 'got' });
+    const b = h('div', { class: 'bin' }, svgNode(shapeSVG(k, '#e7dcc6', 54)), h('span', { class: 'lbl' }, cap(SHAPES[k])), got);
+    b.firstChild.classList.add('ghost'); b.dataset.type = k; b._got = got;
+    bins.append(b); return b;
+  });
+  const tray = h('div', { class: 'tray' });
+  let left = q.pieces.length;
+  q.pieces.forEach(p => {
+    const el = h('div', { class: 'piece', role: 'button', 'aria-label': SHAPES[p.type] }, svgNode(shapeSVG(p.type, p.color, 96, p.rot, p.v)));
+    draggable(el, {
+      onTap: () => { const say = `Đây là ${SHAPES[p.type]}. Bé kéo vào ô ${SHAPES[p.type]} nhé.`; lv.bubble.textContent = say; speak(say); },
+      onMove: (x, y) => binEls.forEach(b => b.classList.toggle('over', inside(b, x, y))),
+      onDrop: (x, y) => {
+        const b = binEls.find(b => inside(b, x, y));
+        if (!b) return false;
+        if (b.dataset.type !== p.type) { miss(`Đây là ${SHAPES[p.type]}, không phải ${SHAPES[b.dataset.type]}. Thử lại nhé!`); return false; }
+        el.remove(); b._got.append(svgNode(shapeSVG(p.type, p.color, 34, p.rot, p.v))); sfx.pop();
+        if (--left === 0) win(q);
+        return true;
+      },
+    });
+    tray.append(el);
+  });
+  stage.append(bins, tray);
+}
+
+function slotShape(sl, ox = sl.x, oy = sl.y) {
+  const { w, h: hh } = sl;
+  if (sl.type === 'tron') return `<circle cx="${ox + w / 2}" cy="${oy + hh / 2}" r="${w / 2}"/>`;
+  if (sl.type === 'tamgiac') { const pts = sl.pts || [[.5, 0], [1, 1], [0, 1]]; return `<polygon points="${pts.map(([a, b]) => `${ox + a * w},${oy + b * hh}`).join(' ')}"/>`; }
+  return `<rect x="${ox}" y="${oy}" width="${w}" height="${hh}" rx="3"/>`;
+}
+function runPuzzle(q, stage) {
+  const slots = q.design.slots.map((s, i) => ({ ...s, i, key: `${s.type}${s.w}x${s.h}`, done: false }));
+  const NS = 'http://www.w3.org/2000/svg';
+  const board = h('div', { class: 'pboard' });
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 300 300');
+  const layers = slots.map(s => { const g = document.createElementNS(NS, 'g'); g.innerHTML = `<g fill="rgba(23,50,74,.06)" stroke="#9fb3c2" stroke-width="3" stroke-dasharray="8 6" stroke-linejoin="round">${slotShape(s)}</g>`; svg.append(g); return g; });
+  board.append(svg);
+  const tray = h('div', { class: 'ptray' });
+  stage.append(h('div', { class: 'puzzle' }, board, tray));
+  let left = slots.length;
+  requestAnimationFrame(() => {
+    const scale = board.getBoundingClientRect().width / 300 || 1;
+    shuffle(slots).forEach(s => {
+      const pad = 4;
+      const piece = h('div', { class: 'piece', role: 'button', 'aria-label': SHAPES[s.type] }, svgNode(`<svg width="${s.w * scale + pad * 2}" height="${s.h * scale + pad * 2}" viewBox="${-pad} ${-pad} ${s.w + pad * 2} ${s.h + pad * 2}"><g fill="${s.c}" stroke="rgba(0,0,0,.25)" stroke-width="3" stroke-linejoin="round">${slotShape(s, 0, 0)}</g></svg>`));
+      draggable(piece, {
+        onTap: () => { const say = `Đây là ${SHAPES[s.type]}. Bé kéo vào chỗ có hình giống nó nhé.`; lv.bubble.textContent = say; speak(say); },
+        onDrop: (x, y) => {
+          const r = board.getBoundingClientRect(); const sc = r.width / 300;
+          const bx = (x - r.left) / sc, by = (y - r.top) / sc;
+          if (bx < -20 || by < -20 || bx > 320 || by > 320) return false;
+          const dist = t => Math.hypot(t.x + t.w / 2 - bx, t.y + t.h / 2 - by);
+          const open = slots.filter(t => !t.done).sort((a, b) => dist(a) - dist(b));
+          const match = open.find(t => t.key === s.key && dist(t) < Math.max(70, Math.max(t.w, t.h) / 2 + 30));
+          if (!match) { miss('Chưa vừa rồi. Bé tìm chỗ có hình giống miếng này nhé!'); return false; }
+          match.done = true;
+          layers[match.i].innerHTML = `<g fill="${match.c}" stroke="rgba(0,0,0,.25)" stroke-width="3" stroke-linejoin="round">${slotShape(match)}</g>`;
+          piece.remove(); sfx.pop();
+          if (--left === 0) win(q);
+          return true;
+        },
+      });
+      tray.append(piece);
+    });
+  });
+}
+
+/* ================= finish ================= */
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = h('div', { class: 'confetti', 'aria-hidden': 'true' });
+  const cols = ['#ff7a59', '#ffc93c', '#43b866', '#3fa7f5', '#a66cff', '#ff6fae'];
+  for (let i = 0; i < 60; i++) c.append(h('i', { style: `left:${Math.random() * 100}%;background:${pick(cols)};animation-duration:${1.8 + Math.random() * 1.8}s;animation-delay:${Math.random() * .6}s` }));
+  document.body.append(c); setTimeout(() => c.remove(), 4500);
+}
+function finish() {
+  const { t, l, qs, mistakes, firstTry, t0 } = lv;
+  const stars = mistakes <= 1 ? 3 : mistakes <= 4 ? 2 : 1;
+  const rec = store.lessons[l.id] || (store.lessons[l.id] = { plays: 0, best: 0, last: 0, firstTry: 0, questions: 0, ms: 0, lastAt: 0 });
+  rec.plays++; rec.best = Math.max(rec.best, stars); rec.last = stars; rec.firstTry += firstTry; rec.questions += qs.length;
+  rec.ms += Math.min(Date.now() - t0, 30 * 60 * 1000); rec.lastAt = Date.now();
+  const newSticker = !store.stickers.includes(l.sticker);
+  if (newSticker) store.stickers.push(l.sticker);
+  save();
+  screenName = 'result'; renderTop();
+  sfx.win(); confetti();
+  const pl = playable(t); const nxt = pl[pl.indexOf(l) + 1];
+  const m = mascotEl();
+  const say = stars === 3 ? 'Tuyệt vời! Bé được ba sao!' : stars === 2 ? 'Giỏi lắm! Bé được hai sao!' : 'Bé đã hoàn thành bài! Chơi lại để được thêm sao nhé!';
+  const s = h('div', { class: 'screen' }, h('div', { class: 'result' },
+    h('div', { class: 'card' }, m,
+      h('h2', null, `Xong Bài ${l.no}!`),
+      h('div', { style: 'font-weight:800;color:var(--ink-soft)' }, l.title),
+      h('div', { class: 'bigstars', 'aria-label': `${stars} sao` }, [0, 1, 2].map(i => h('span', { class: i < stars ? '' : 'star-off' }, '⭐'))),
+      newSticker ? h('div', null, h('div', { class: 'got-stk' }, l.sticker), h('div', { style: 'font-weight:800' }, 'Bé nhận được sticker mới!')) : null,
+      h('div', { class: 'btns' },
+        h('button', { class: 'btn', type: 'button', onclick: () => startLesson(t, l) }, '↻ Chơi lại'),
+        nxt ? h('button', { class: 'btn main', type: 'button', onclick: () => startLesson(t, nxt) }, `Bài ${nxt.no} ▶`) : null,
+        h('button', { class: nxt ? 'btn' : 'btn main', type: 'button', onclick: () => go('island', t) }, '🏝️ Về đảo')))));
+  main.replaceChildren(s);
+  react(m, 'happy');
+  speak(say + (newSticker ? ' Bé nhận được một sticker mới.' : ''));
+  lv = { locked: true };
+}
+
+/* ================= sticker book ================= */
+function renderStickers(s) {
+  const p = h('div', { class: 'panel' }, h('h1', null, 'Sổ sticker'), h('p', { class: 'lead' }, `Bé đã có ${store.stickers.length} trên ${ALL_LESSONS.length} sticker. Xong mỗi bài được một sticker.`));
+  const al = h('div', { class: 'album' });
+  ALL_LESSONS.forEach(({ t, l }) => {
+    const has = store.stickers.includes(l.sticker);
+    al.append(h('button', { class: 'stk-cell ' + (has ? 'yes' : 'no'), type: 'button', style: 'border-width:3px', onclick: () => has ? (sfx.pop(), speak('Sticker của bài ' + l.no)) : startLesson(t, l) },
+      h('span', { class: 'e' }, l.sticker), h('small', null, `Bài ${l.no}`), h('small', null, has ? '' : 'Chơi để nhận')));
+  });
+  p.append(al); s.append(p);
+}
+
+/* ================= parent area ================= */
+let parentOpen = false;
+function renderParent(s) {
+  if (!parentOpen) {
+    const a = rand(12, 19), b = rand(6, 9);
+    const inp = h('input', { id: 'gate-in', type: 'text', inputmode: 'numeric', autocomplete: 'off', 'aria-label': 'Kết quả' });
+    const err = h('div', { class: 'err', role: 'alert' });
+    const form = h('form', { class: 'panel gate' },
+      h('h1', null, 'Dành cho phụ huynh'),
+      h('p', { class: 'lead' }, `Để vào, nhập kết quả phép tính: ${a} + ${b}`),
+      inp, err,
+      h('div', { class: 'btns' }, h('button', { class: 'btn main', type: 'submit' }, 'Vào xem')));
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      if (parseInt(inp.value, 10) === a + b) { parentOpen = true; go('parent'); }
+      else { err.textContent = 'Chưa đúng, vui lòng thử lại.'; inp.value = ''; }
+    });
+    s.append(form);
+    return;
+  }
+  const recs = ALL_LESSONS.map(x => store.lessons[x.l.id]).filter(Boolean);
+  const done = recs.length;
+  const q = recs.reduce((a, r) => a + r.questions, 0), ft = recs.reduce((a, r) => a + r.firstTry, 0);
+  const ms = recs.reduce((a, r) => a + r.ms, 0);
+  const mins = Math.round(ms / 60000);
+  const p = h('div', { class: 'panel' },
+    h('h1', null, 'Tiến độ của bé'),
+    h('p', { class: 'lead' }, 'Dữ liệu chỉ lưu trên trình duyệt của máy này.'),
+    h('div', { class: 'tiles' },
+      h('div', { class: 'tile' }, h('div', { class: 'v' }, `${done}/${ALL_LESSONS.length}`), h('div', { class: 'k' }, 'Bài đã hoàn thành')),
+      h('div', { class: 'tile' }, h('div', { class: 'v' }, `${totalStars()}/${ALL_LESSONS.length * 3}`), h('div', { class: 'k' }, 'Số sao')),
+      h('div', { class: 'tile' }, h('div', { class: 'v' }, q ? `${Math.round(ft / q * 100)}%` : '–'), h('div', { class: 'k' }, 'Đúng ngay lần đầu')),
+      h('div', { class: 'tile' }, h('div', { class: 'v' }, `${mins} phút`), h('div', { class: 'k' }, 'Thời gian học'))));
+  const tb = h('tbody');
+  TOPICS.filter(t => !t.soon).forEach(t => {
+    tb.append(h('tr', null, h('td', { class: 'topic', colspan: '6' }, `Chủ đề ${t.n}. ${t.name}`)));
+    playable(t).forEach(l => {
+      const r = store.lessons[l.id];
+      const acc = r && r.questions ? Math.round(r.firstTry / r.questions * 100) : null;
+      const flag = acc == null ? h('span', { class: 'flag none' }, 'Chưa học') : acc < 70 ? h('span', { class: 'flag low' }, 'Cần luyện thêm') : h('span', { class: 'flag ok' }, 'Tốt');
+      tb.append(h('tr', null,
+        h('td', null, `Bài ${l.no}. ${l.title}`),
+        h('td', null, r ? '⭐'.repeat(r.best) : '–'),
+        h('td', null, r ? String(r.plays) : '0'),
+        h('td', null, acc == null ? '–' : `${acc}%`),
+        h('td', null, r ? new Date(r.lastAt).toLocaleDateString('vi-VN') : '–'),
+        h('td', null, flag)));
+    });
+  });
+  p.append(h('div', { class: 'tblwrap' }, h('table', null, h('thead', null, h('tr', null, ['Bài', 'Sao tốt nhất', 'Lượt chơi', 'Đúng lần đầu', 'Lần cuối', 'Nhận xét'].map(x => h('th', null, x)))), tb)));
+
+  const voiceNote = !hasTTS ? 'Trình duyệt này không hỗ trợ giọng đọc.' : (voicesKnown && !viVoice) ? 'Máy chưa có giọng đọc tiếng Việt. Trên iPad: Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói › Tiếng Việt, rồi tải một giọng (ví dụ Linh).' : viVoice ? `Đang dùng giọng: ${viVoice.name}.` : 'Giọng đọc tiếng Việt sẽ dùng khi bé bắt đầu chơi.';
+  const tog = (key, label, note) => {
+    const b = h('button', { class: 'toggle' + (store.settings[key] ? ' on' : ''), type: 'button' }, store.settings[key] ? 'Bật' : 'Tắt');
+    b.addEventListener('click', () => { store.settings[key] = !store.settings[key]; save(); go('parent'); });
+    return h('div', { class: 'setrow' }, h('div', null, h('b', null, label), note ? h('p', null, note) : null), b);
+  };
+  const resetRow = h('div', { class: 'setrow' }, h('div', null, h('b', null, 'Xoá tiến độ'), h('p', null, 'Xoá toàn bộ sao, sticker và lịch sử học trên máy này.')));
+  const resetBtn = h('button', { class: 'toggle danger', type: 'button' }, 'Xoá…');
+  resetBtn.addEventListener('click', () => {
+    resetRow.replaceChildren(h('div', null, h('b', null, 'Chắc chắn xoá hết?'), h('p', null, 'Không thể khôi phục.')),
+      h('div', { class: 'btns' },
+        h('button', { class: 'toggle', type: 'button', onclick: () => go('parent') }, 'Huỷ'),
+        h('button', { class: 'toggle danger', type: 'button', onclick: () => { const st = store.settings; store = freshStore(); store.settings = st; save(); toast('Đã xoá tiến độ'); go('parent'); } }, 'Xoá hết')));
+  });
+  resetRow.append(resetBtn);
+  p.append(h('div', { class: 'settings' },
+    tog('voice', 'Giọng đọc tiếng Việt', voiceNote),
+    tog('sfx', 'Âm thanh hiệu ứng', null),
+    resetRow));
+  p.append(h('p', { class: 'note' }, 'Nội dung bám theo Toán 1, bộ Kết nối tri thức với cuộc sống: Chủ đề 1 (Bài 1–6), Chủ đề 2 (Bài 7–9), Chủ đề 3 (Bài 10–11). Mỗi bài khoảng 3–5 phút, 6–8 câu. Sao: sai tối đa 1 lần được 3 sao, sai 2–4 lần được 2 sao. Sau 2 lần sai, đáp án đúng sẽ nhấp nháy để gợi ý.'),
+    h('div', { class: 'btns', style: 'margin-top:12px;justify-content:flex-start' }, h('button', { class: 'btn', type: 'button', onclick: () => { parentOpen = false; go('map'); } }, '🔒 Khoá và quay lại')));
+  s.append(p);
+}
+
+/* ================= boot ================= */
+document.addEventListener('gesturestart', e => e.preventDefault());
+go('map');
+})();
+</script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</html>
