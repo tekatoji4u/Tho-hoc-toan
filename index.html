@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="Đảo Toán">
 <meta name="theme-color" content="#1a93c2">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}</style>
 <title>Đảo Toán Rùa Bi</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -343,11 +344,45 @@ td.topic { background: #fff3d9; font-weight: 800; }
 .chart .bar:hover { fill: var(--sea-deep); }
 .note { font-size: 14px; color: var(--ink-soft); font-weight: 600; margin-top: 16px; line-height: 1.5; }
 
+.tourbtn { background: var(--sun); }
+.tourbtn.blink { animation: blink 1.1s ease-in-out infinite; }
+@keyframes blink { 0%,100% { box-shadow: 0 4px 0 rgba(0,0,0,.18), 0 0 0 0 rgba(255,201,60,.9); } 50% { box-shadow: 0 4px 0 rgba(0,0,0,.18), 0 0 0 10px rgba(255,201,60,0); transform: scale(1.06); } }
+.tour { position: fixed; inset: 0; z-index: 85; background: rgba(10,40,60,.55); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.tour.has-target { background: transparent; }
+.tour-spot { position: fixed; border-radius: 22px; box-shadow: 0 0 0 5px var(--sun), 0 0 0 9999px rgba(10,40,60,.55); pointer-events: none; animation: pulse 1.4s ease-in-out infinite; }
+.tour-card { position: relative; z-index: 2; background: var(--card); border-radius: 26px; padding: 18px 22px; width: min(460px, calc(100vw - 32px)); box-sizing: border-box; box-shadow: 0 10px 30px rgba(0,0,0,.3); max-height: calc(100vh - 32px); overflow-y: auto; left: 50%; transform: translateX(-50%); }
+.tour:not(.has-target) .tour-card { left: auto; transform: none; }
+.tour-card h2 { font-family: var(--display); margin: 2px 0 6px; font-size: 26px; line-height: 1.15; }
+.tour-step { font-size: 13px; font-weight: 800; color: var(--ink-soft); letter-spacing: .6px; }
+.tour-body { font-size: 18px; line-height: 1.45; }
+.tour-body p { margin: 6px 0; }
+.tour-body ol { margin: 6px 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.tour-small { font-size: 15px; color: var(--ink-soft); }
+.tour-mascot { width: 90px; margin: 0 auto; }
+.tour-btns { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.tour-btns .btn { font-size: 20px; min-height: 52px; padding: 8px 20px; }
+.footbar { flex: none; grid-template-columns: minmax(0, 1fr); padding-block: 4px calc(4px + env(safe-area-inset-bottom, 0px)); min-height: 30px; display: grid; align-items: center; }
+.footbar .pb { text-align: center; color: var(--foam); opacity: .8; font-size: 13px; font-weight: 700; letter-spacing: .3px; }
+.footbar.ad-on .pb { display: none; }
+.adbar { min-width: 0; display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 16px; padding: 5px 6px 5px 6px; box-shadow: 0 3px 0 rgba(0,0,0,.15); max-width: 980px; width: 100%; margin: 0 auto; box-sizing: border-box; animation: adIn .5s ease both; }
+@keyframes adIn { from { transform: translateY(120%); opacity: 0 } }
+.ad-logo { flex: none; line-height: 0; }
+.ad-logo img { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; display: block; }
+.ad-view { flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent); }
+.ad-track { display: inline-block; white-space: nowrap; font-weight: 800; font-size: 15px; color: var(--ink); animation: adSlide 24s linear 2; will-change: transform; }
+@keyframes adSlide { from { transform: translateX(var(--ad-start, 600px)) } to { transform: translateX(-100%) } }
+.adbar:hover .ad-track { animation-play-state: paused; }
+.ad-zalo { flex: none; background: #0068ff; color: #fff; font-weight: 800; text-decoration: none; border-radius: 999px; padding: 8px 14px; font-size: 15px; min-height: 36px; box-sizing: border-box; display: inline-flex; align-items: center; }
+.ad-x { flex: none; border: 0; background: #eef1f4; color: var(--ink-soft); width: 36px; height: 36px; border-radius: 50%; font-size: 22px; line-height: 1; }
+@media (prefers-reduced-motion: reduce) { .ad-track { animation: none; } .ad-view { overflow-x: auto; } }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--foam); font-weight: 800; padding: 12px 22px; border-radius: 999px; z-index: 90; font-size: 18px; max-width: 90vw; text-align: center; }
 
 @media (max-width: 620px) {
   .bins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .brand small { display: none; }
+  .pill .lbl { display: none; }
+  .topbar { gap: 6px; }
+  .pill { padding: 8px 11px; }
   .isl-row:nth-child(n) { justify-content: center; padding: 0; }
 }
 @media (max-height: 700px) {
@@ -362,6 +397,15 @@ td.topic { background: #fff3d9; font-weight: 800; }
 <div id="app">
   <header class="topbar" id="topbar"></header>
   <main id="main"></main>
+  <footer class="footbar" id="footbar">
+    <div class="pb" id="poweredBy">Powered by <b>Hải Đăng</b></div>
+    <aside class="adbar" id="adbar" aria-label="Quảng cáo Ngọc Út hải sản Gành Hào" hidden>
+      <a class="ad-logo" href="https://zalo.me/0939024202" target="_blank" rel="noopener noreferrer" aria-label="Mở Zalo Ngọc Út hải sản Gành Hào"><img src="ngoc-ut-logo.jpg" alt="Logo Ngọc Út hải sản Gành Hào" width="36" height="36"></a>
+      <div class="ad-view"><div class="ad-track" id="adTrack">Ngọc Út hải sản Gành Hào · Hải sản tươi ngon, giao tận nơi · Liên hệ Zalo 0939.02.42.02</div></div>
+      <a class="ad-zalo" href="https://zalo.me/0939024202" target="_blank" rel="noopener noreferrer">Zalo</a>
+      <button class="ad-x" id="adClose" type="button" aria-label="Tắt quảng cáo">×</button>
+    </aside>
+  </footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -778,11 +822,12 @@ function renderTop() {
   topbar.hidden = screenName === 'level' || screenName === 'result';
   topbar.replaceChildren(...[
     h('div', { class: 'brand' }, h('div', null, h('b', null, 'Đảo Toán Rùa Bi'), h('small', null, 'Toán 1 · Kết nối tri thức với cuộc sống'))),
-    screenName !== 'map' ? h('button', { class: 'pill', type: 'button', onclick: () => go('map') }, h('span', { class: 'ic' }, '🗺️'), 'Bản đồ') : null,
-    h('span', { class: 'pill', title: 'Tổng số sao' }, h('span', { class: 'ic' }, '⭐'), String(totalStars())),
-    h('button', { class: 'pill', type: 'button', onclick: () => go('stickers') }, h('span', { class: 'ic' }, '📒'), String(store.stickers.length)),
-    h('button', { class: 'pill quiet', type: 'button', 'aria-label': store.settings.voice ? 'Tắt tiếng' : 'Bật tiếng', onclick: () => { store.settings.voice = store.settings.sfx = !(store.settings.voice || store.settings.sfx); if (!store.settings.voice) hush(); save(); renderTop(); } }, h('span', { class: 'ic' }, (store.settings.voice || store.settings.sfx) ? '🔊' : '🔇')),
-    h('button', { class: 'pill quiet', type: 'button', onclick: () => go('parent') }, h('span', { class: 'ic' }, '👪'), 'Phụ huynh'),
+    screenName !== 'map' ? h('button', { class: 'pill', type: 'button', onclick: () => go('map') }, h('span', { class: 'ic' }, '🗺️'), h('span', { class: 'lbl' }, 'Bản đồ')) : null,
+    h('span', { class: 'pill', title: 'Tổng số sao', 'data-tour': 'stars' }, h('span', { class: 'ic' }, '⭐'), String(totalStars())),
+    h('button', { class: 'pill', type: 'button', 'data-tour': 'stickers', onclick: () => go('stickers') }, h('span', { class: 'ic' }, '📒'), String(store.stickers.length)),
+    h('button', { class: 'pill quiet', type: 'button', 'data-tour': 'sound', 'aria-label': store.settings.voice ? 'Tắt tiếng' : 'Bật tiếng', onclick: () => { store.settings.voice = store.settings.sfx = !(store.settings.voice || store.settings.sfx); if (!store.settings.voice) hush(); save(); renderTop(); } }, h('span', { class: 'ic' }, (store.settings.voice || store.settings.sfx) ? '🔊' : '🔇')),
+    h('button', { class: 'pill tourbtn' + (store.settings.tourDone ? '' : ' blink'), type: 'button', 'aria-label': 'Hướng dẫn', onclick: () => startTour(0) }, h('span', { class: 'ic' }, '❓'), h('span', { class: 'lbl' }, 'Hướng dẫn')),
+    h('button', { class: 'pill quiet', type: 'button', 'data-tour': 'parent', 'aria-label': 'Phụ huynh', onclick: () => go('parent') }, h('span', { class: 'ic' }, '👪'), h('span', { class: 'lbl' }, 'Phụ huynh')),
   ].filter(Boolean));
 }
 function clearFx() { document.querySelectorAll('.confetti').forEach(c => c.remove()); }
@@ -792,6 +837,72 @@ function go(name, arg) {
   main.replaceChildren(s);
   ({ map: renderMap, island: renderIsland, stickers: renderStickers, parent: renderParent })[name](s, arg);
 }
+
+/* ================= guided tour ================= */
+const SHARE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="vertical-align:-4px"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="#1f7ae0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" fill="none" stroke="#1f7ae0" stroke-width="2" stroke-linecap="round"/></svg>';
+const ADD_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="vertical-align:-4px"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="#17324a" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="#17324a" stroke-width="2" stroke-linecap="round"/></svg>';
+function installHtml() {
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ipad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installed = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (installed) return '<p><b>Game đã được lưu ra màn hình chính.</b> Lần sau bé chỉ cần chạm vào icon Đảo Toán, chơi được cả khi không có mạng.</p>';
+  const iosSteps = `<ol>
+    <li>Mở trang này bằng <b>Safari</b>.</li>
+    <li>Bấm nút <b>Chia sẻ</b> ${SHARE_ICON} ${ipad ? 'ở góc trên bên phải' : 'ở thanh dưới cùng (nếu không thấy, chạm vào thanh địa chỉ hoặc nút ••• trước)'}.</li>
+    <li>Kéo xuống, chọn <b>Thêm vào MH chính</b> ${ADD_ICON}.</li>
+    <li>Bấm <b>Thêm</b> ở góc trên bên phải. Icon Đảo Toán sẽ hiện trên màn hình.</li></ol>`;
+  const androidSteps = `<ol><li>Mở bằng <b>Chrome</b>, bấm nút <b>⋮</b> ở góc trên.</li><li>Chọn <b>Thêm vào màn hình chính</b> (hoặc <b>Cài đặt ứng dụng</b>), rồi bấm <b>Thêm</b>.</li></ol>`;
+  return ios ? `<p><b>Trên ${ipad ? 'iPad' : 'iPhone'}:</b></p>${iosSteps}<p class="tour-small">Sau khi lưu, bé mở game từ icon như một app, chơi được cả khi không có mạng.</p>`
+    : `<p><b>Trên iPhone, iPad (Safari):</b></p>${iosSteps}<p><b>Trên điện thoại Android:</b></p>${androidSteps}`;
+}
+const TOUR = [
+  { title: 'Chào bé và ba mẹ!', html: '<p>Mình là <b>Rùa Bi</b>. Đảo Toán giúp bé học Toán lớp 1 theo sách <b>Kết nối tri thức với cuộc sống</b>, vừa học vừa chơi.</p><p class="tour-small">Bấm <b>Tiếp</b> để xem cách chơi.</p>', mascot: true },
+  { sel: '.island', title: 'Bản đồ đảo', html: '<p>Mỗi hòn đảo là một <b>chủ đề</b> trong sách. Chạm vào đảo để xem các bài. Đảo đang sáng là đảo nên học tiếp.</p>' },
+  { title: 'Chơi một bài', html: '<p>Mỗi bài dài <b>3–5 phút</b>, khoảng 6–8 câu. Rùa Bi đọc đề, bấm <b>🔊</b> để nghe lại.</p><p>Bé chạm vào đáp án, hoặc kéo thả đồ vật. Nếu sai 2 lần, đáp án đúng sẽ nhấp nháy để gợi ý.</p>' },
+  { sel: '[data-tour="stars"]', title: 'Sao', html: '<p>Xong mỗi bài bé được tối đa <b>3 sao</b>. Chơi lại để được thêm sao.</p>' },
+  { sel: '[data-tour="stickers"]', title: 'Sổ sticker', html: '<p>Mỗi bài hoàn thành tặng bé một <b>sticker</b> con vật biển. Chạm để xem sổ sticker.</p>' },
+  { sel: '[data-tour="sound"]', title: 'Âm thanh', html: '<p>Bật hoặc tắt giọng đọc và âm thanh. Nếu không nghe thấy giọng đọc, xem phần Cài đặt trong trang Phụ huynh.</p>' },
+  { sel: '[data-tour="parent"]', title: 'Góc phụ huynh', html: '<p>Ba mẹ đăng nhập để <b>lưu tiến độ lên máy chủ</b> và xem thống kê: thời gian học, tỉ lệ đúng, bài cần luyện thêm.</p>' },
+  { title: 'Lưu game ra màn hình chính', html: () => installHtml(), install: true },
+];
+let tourEl = null;
+function closeTour() {
+  if (tourEl) { tourEl.remove(); tourEl = null; }
+  if (!store.settings.tourDone) { store.settings.tourDone = true; save(); }
+  renderTop();
+}
+function startTour(i = 0) {
+  if (screenName !== 'map') go('map');
+  if (tourEl) tourEl.remove();
+  const st = TOUR[i];
+  const target = st.sel ? document.querySelector(st.sel) : null;
+  if (target) target.scrollIntoView({ block: 'nearest' });
+  const card = h('div', { class: 'tour-card', role: 'dialog', 'aria-modal': 'true', 'aria-label': st.title },
+    st.mascot ? h('div', { class: 'tour-mascot', html: MASCOT_SVG }) : null,
+    h('div', { class: 'tour-step' }, `${i + 1}/${TOUR.length}`),
+    h('h2', null, st.title),
+    h('div', { class: 'tour-body', html: typeof st.html === 'function' ? st.html() : st.html }),
+    h('div', { class: 'tour-btns' },
+      i < TOUR.length - 1 ? h('button', { class: 'linkbtn', type: 'button', onclick: closeTour }, 'Bỏ qua') : h('span'),
+      h('div', { class: 'btns' },
+        i > 0 ? h('button', { class: 'btn', type: 'button', onclick: () => startTour(i - 1) }, '‹ Trước') : null,
+        h('button', { class: 'btn main', type: 'button', onclick: () => i < TOUR.length - 1 ? startTour(i + 1) : closeTour() }, i < TOUR.length - 1 ? 'Tiếp ›' : 'Xong'))));
+  tourEl = h('div', { class: 'tour' + (target ? ' has-target' : '') }, card);
+  if (target) { const r = target.getBoundingClientRect(), pad = 6; tourEl.prepend(h('div', { class: 'tour-spot', style: `left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px` })); }
+  tourEl.addEventListener('click', e => { if (e.target === tourEl) closeTour(); });
+  document.body.append(tourEl);
+  if (target) {
+    const r = target.getBoundingClientRect();
+    const below = r.bottom + 12, roomBelow = innerHeight - below;
+    card.style.position = 'fixed';
+    if (roomBelow > 260 || r.top < 260) card.style.top = Math.min(below, innerHeight - 280) + 'px';
+    else card.style.bottom = (innerHeight - r.top + 12) + 'px';
+  }
+  speak(st.title);
+  card.querySelector('.btn.main').focus();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && tourEl) closeTour(); });
 
 /* ================= map ================= */
 const ISLAND_ART = (grass) => `<svg class="art" viewBox="0 0 300 200" aria-hidden="true">
@@ -1319,6 +1430,27 @@ function renderParent(s) {
     h('div', { class: 'btns', style: 'margin-top:12px;justify-content:flex-start' }, h('button', { class: 'btn', type: 'button', onclick: () => { parentOpen = false; go('map'); } }, '🔒 Khoá và quay lại')));
   s.append(p);
 }
+
+/* ================= footer ad (Ngọc Út hải sản Gành Hào) ================= */
+// Every ~2 minutes the footer swaps "Powered by Hải Đăng" for a slow scrolling ad that runs two passes.
+// It waits while the child is inside a lesson so it never interrupts a question.
+const AD_EVERY = 2 * 60 * 1000;
+let nextAdAt = Date.now() + AD_EVERY;
+const adbar = $('#adbar'), footbar = $('#footbar'), adTrack = $('#adTrack');
+function hideAd() { adbar.hidden = true; footbar.classList.remove('ad-on'); nextAdAt = Date.now() + AD_EVERY; }
+function showAd() {
+  footbar.classList.add('ad-on'); adbar.hidden = false;
+  adTrack.style.animation = 'none'; void adTrack.offsetWidth; adTrack.style.animation = '';
+  adTrack.style.setProperty('--ad-start', adTrack.parentNode.clientWidth + 'px');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(hideAd, 30000);
+}
+adTrack.addEventListener('animationend', hideAd);
+$('#adClose').addEventListener('click', hideAd);
+setInterval(() => {
+  if (!adbar.hidden || document.hidden) return;
+  if (screenName === 'level') return;
+  if (Date.now() >= nextAdAt) showAd();
+}, 1000);
 
 /* ================= boot ================= */
 document.addEventListener('gesturestart', e => e.preventDefault());
