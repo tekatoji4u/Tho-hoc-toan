@@ -325,6 +325,21 @@ td.topic { background: #fff3d9; font-weight: 800; }
 .gate { max-width: 460px; margin: 30px auto; text-align: center; }
 .gate input { font-size: 34px; font-family: var(--display); width: 160px; text-align: center; border-radius: 16px; border: 3px solid var(--sand-deep); padding: 6px; margin: 10px 0; }
 .gate .err { color: var(--bad); font-weight: 800; min-height: 24px; }
+.panel h2 { font-family: var(--display); font-size: 24px; margin: 24px 0 10px; }
+.acct { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff; border-radius: 16px; padding: 12px 16px; margin: 8px 0 18px; }
+.acct p { margin: 2px 0 0; font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+.login { display: grid; gap: 8px; text-align: left; }
+.login h1, .login .lead { text-align: center; }
+.login label { font-weight: 800; font-size: 15px; }
+.login input { font-size: 20px; font-family: var(--body); width: 100%; box-sizing: border-box; text-align: left; border-radius: 14px; border: 3px solid var(--sand-deep); padding: 10px 12px; margin: 0 0 6px; }
+.login .btns { justify-content: center; margin-top: 4px; }
+.chart { margin: 0; background: #fff; border-radius: 18px; padding: 12px 14px 6px; }
+.chart figcaption { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+.chartbox { overflow-x: auto; }
+.chartbox svg { width: 100%; min-width: 480px; height: auto; display: block; }
+.chart .ax { font: 600 12px var(--body); fill: var(--ink-soft); }
+.chart .bar { fill: var(--sky); }
+.chart .bar:hover { fill: var(--sea-deep); }
 .note { font-size: 14px; color: var(--ink-soft); font-weight: 600; margin-top: 16px; line-height: 1.5; }
 
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--foam); font-weight: 800; padding: 12px 22px; border-radius: 999px; z-index: 90; font-size: 18px; max-width: 90vw; text-align: center; }
@@ -348,6 +363,7 @@ td.topic { background: #fff3d9; font-weight: 800; }
   <main id="main"></main>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (() => {
 'use strict';
@@ -377,13 +393,61 @@ const NUMW = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 
 
 /* ================= storage ================= */
 const KEY = 'dao-toan-rua-bi-v1';
-function freshStore() { return { lessons: {}, stickers: [], settings: { voice: true, sfx: true }, firstAt: Date.now() }; }
+function freshStore() { return { lessons: {}, stickers: [], history: [], pending: [], settings: { voice: true, sfx: true }, firstAt: Date.now() }; }
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.lessons) { s.settings = Object.assign({ voice: true, sfx: true }, s.settings); return s; } } catch (e) {}
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.lessons) { s.settings = Object.assign({ voice: true, sfx: true }, s.settings); s.history = s.history || []; s.pending = s.pending || []; return s; } } catch (e) {}
   return freshStore();
 }
 let store = load();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+/* ================= cloud sync (Supabase) ================= */
+const SUPA_URL = 'https://quxwqixsjorjcbmmtill.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1eHdxaXhzam9yamNibW10aWxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2OTUxNzksImV4cCI6MjExMTI3MTE3OX0.jHR4TKzgepK2-6XeD4RhkQrmnubI-Ptbb1YuWo7BxOw';
+let sb = null, session = null, syncing = null, syncState = { at: 0, err: '' };
+try { if (window.supabase && SUPA_URL) sb = window.supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'dao-toan-auth' } }); } catch (e) { sb = null; }
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+const COLS = 'id,lesson_id,lesson_no,topic_no,stars,questions,first_try,mistakes,duration_ms,played_at';
+function rebuild() {
+  if (!store.history.length) return;
+  const L = {}, stk = [];
+  const byId = Object.fromEntries(ALL_LESSONS.map(x => [x.l.id, x.l]));
+  for (const r of store.history.slice().sort((a, b) => a.played_at < b.played_at ? -1 : 1)) {
+    const x = L[r.lesson_id] || (L[r.lesson_id] = { plays: 0, best: 0, last: 0, firstTry: 0, questions: 0, ms: 0, lastAt: 0 });
+    x.plays++; x.best = Math.max(x.best, r.stars); x.last = r.stars; x.firstTry += r.first_try; x.questions += r.questions; x.ms += r.duration_ms; x.lastAt = Date.parse(r.played_at);
+    const l = byId[r.lesson_id]; if (l && !stk.includes(l.sticker)) stk.push(l.sticker);
+  }
+  store.lessons = L; store.stickers = stk;
+}
+function sync() {
+  if (!sb || !session) return Promise.resolve();
+  if (syncing) return syncing;
+  syncing = (async () => {
+    try {
+      if (store.pending.length) {
+        const rows = store.pending.map(r => ({ ...r, user_id: session.user.id }));
+        const { error } = await sb.from('toan1_play_sessions').upsert(rows, { onConflict: 'id', ignoreDuplicates: true });
+        if (error) throw error;
+        const sent = new Set(rows.map(r => r.id));
+        store.pending = store.pending.filter(r => !sent.has(r.id));
+      }
+      const all = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await sb.from('toan1_play_sessions').select(COLS).order('played_at').range(from, from + 999);
+        if (error) throw error;
+        all.push(...data); if (data.length < 1000) break;
+      }
+      const ids = new Set(all.map(r => r.id));
+      store.history = [...all, ...store.pending.filter(r => !ids.has(r.id))];
+      rebuild(); save();
+      syncState = { at: Date.now(), err: '' };
+      if (screenName === 'map' || screenName === 'island' || screenName === 'stickers') go(screenName === 'island' ? 'map' : screenName);
+    } catch (e) {
+      syncState.err = navigator.onLine === false ? 'máy đang offline.' : 'lỗi kết nối máy chủ.';
+    } finally { syncing = null; }
+  })();
+  return syncing;
+}
 
 /* ================= voice + sound ================= */
 let viVoice = null, voicesKnown = false;
@@ -1001,7 +1065,10 @@ function finish() {
   const stars = mistakes <= 1 ? 3 : mistakes <= 4 ? 2 : 1;
   const rec = store.lessons[l.id] || (store.lessons[l.id] = { plays: 0, best: 0, last: 0, firstTry: 0, questions: 0, ms: 0, lastAt: 0 });
   rec.plays++; rec.best = Math.max(rec.best, stars); rec.last = stars; rec.firstTry += firstTry; rec.questions += qs.length;
-  rec.ms += Math.min(Date.now() - t0, 30 * 60 * 1000); rec.lastAt = Date.now();
+  const dur = Math.min(Date.now() - t0, 30 * 60 * 1000);
+  rec.ms += dur; rec.lastAt = Date.now();
+  const row = { id: uuid(), lesson_id: l.id, lesson_no: l.no, topic_no: t.n, stars, questions: qs.length, first_try: firstTry, mistakes, duration_ms: dur, played_at: new Date().toISOString() };
+  store.history.push(row); store.pending.push(row);
   const newSticker = !store.stickers.includes(l.sticker);
   if (newSticker) store.stickers.push(l.sticker);
   save();
@@ -1023,6 +1090,7 @@ function finish() {
   main.replaceChildren(s);
   react(m, 'happy');
   speak(say + (newSticker ? ' Bé nhận được một sticker mới.' : ''));
+  sync();
   lv = { locked: true };
 }
 
@@ -1040,54 +1108,157 @@ function renderStickers(s) {
 
 /* ================= parent area ================= */
 let parentOpen = false;
-function renderParent(s) {
-  if (!parentOpen) {
-    const a = rand(12, 19), b = rand(6, 9);
-    const inp = h('input', { id: 'gate-in', type: 'text', inputmode: 'numeric', autocomplete: 'off', 'aria-label': 'Kết quả' });
-    const err = h('div', { class: 'err', role: 'alert' });
-    const form = h('form', { class: 'panel gate' },
-      h('h1', null, 'Dành cho phụ huynh'),
-      h('p', { class: 'lead' }, `Để vào, nhập kết quả phép tính: ${a} + ${b}`),
-      inp, err,
-      h('div', { class: 'btns' }, h('button', { class: 'btn main', type: 'submit' }, 'Vào xem')));
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      if (parseInt(inp.value, 10) === a + b) { parentOpen = true; go('parent'); }
-      else { err.textContent = 'Chưa đúng, vui lòng thử lại.'; inp.value = ''; }
-    });
-    s.append(form);
-    return;
+const fmtDT = ms => new Date(ms).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const pct = (a, b) => b ? Math.round(a / b * 100) : null;
+function authMsg(e) {
+  const m = (e && e.message) || '';
+  if (/invalid login/i.test(m)) return 'Sai email hoặc mật khẩu.';
+  if (/not confirmed/i.test(m)) return 'Email chưa được xác nhận. Vui lòng mở thư xác nhận trong hộp thư, rồi đăng nhập lại.';
+  if (/already registered/i.test(m)) return 'Email này đã có tài khoản. Hãy bấm Đăng nhập.';
+  if (/password/i.test(m)) return 'Mật khẩu cần ít nhất 6 ký tự.';
+  if (/rate limit/i.test(m)) return 'Thử quá nhiều lần. Vui lòng đợi vài phút.';
+  return 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
+}
+function renderLogin(s) {
+  const email = h('input', { id: 'login-email', type: 'email', autocomplete: 'username', placeholder: 'email@vidu.com', required: true });
+  const pass = h('input', { id: 'login-pass', type: 'password', autocomplete: 'current-password', placeholder: 'Ít nhất 6 ký tự', required: true, minlength: '6' });
+  const msg = h('div', { class: 'err', role: 'alert' });
+  const busy = on => form.querySelectorAll('button').forEach(b => b.disabled = on);
+  const done = async () => { parentOpen = true; msg.textContent = 'Đang tải dữ liệu…'; await sync(); go('parent'); };
+  const signUp = h('button', { class: 'btn', type: 'button' }, 'Tạo tài khoản mới');
+  const form = h('form', { class: 'panel gate login' },
+    h('h1', null, 'Đăng nhập phụ huynh'),
+    h('p', { class: 'lead' }, 'Đăng nhập để lưu tiến độ của bé lên máy chủ và xem trên mọi thiết bị.'),
+    h('label', { for: 'login-email' }, 'Email (tên đăng nhập)'), email,
+    h('label', { for: 'login-pass' }, 'Mật khẩu'), pass,
+    msg,
+    h('div', { class: 'btns' }, h('button', { class: 'btn main', type: 'submit' }, 'Đăng nhập'), signUp));
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); busy(true); msg.textContent = '';
+    const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: pass.value });
+    busy(false);
+    if (error) { msg.textContent = authMsg(error); return; }
+    done();
+  });
+  signUp.addEventListener('click', async () => {
+    if (!email.checkValidity() || pass.value.length < 6) { msg.textContent = 'Nhập email hợp lệ và mật khẩu ít nhất 6 ký tự.'; return; }
+    busy(true); msg.textContent = '';
+    const { data, error } = await sb.auth.signUp({ email: email.value.trim(), password: pass.value, options: { emailRedirectTo: location.origin + location.pathname } });
+    busy(false);
+    if (error) { msg.textContent = authMsg(error); return; }
+    if (data.session) { done(); return; }
+    msg.textContent = 'Đã tạo tài khoản. Vui lòng mở email xác nhận, rồi quay lại đây bấm Đăng nhập.';
+  });
+  s.append(form);
+}
+function renderGate(s) {
+  const a = rand(12, 19), b = rand(6, 9);
+  const inp = h('input', { id: 'gate-in', type: 'text', inputmode: 'numeric', autocomplete: 'off', 'aria-label': 'Kết quả' });
+  const err = h('div', { class: 'err', role: 'alert' });
+  const form = h('form', { class: 'panel gate' },
+    h('h1', null, 'Dành cho phụ huynh'),
+    h('p', { class: 'lead' }, `Để vào, nhập kết quả phép tính: ${a} + ${b}`),
+    inp, err,
+    h('div', { class: 'btns' }, h('button', { class: 'btn main', type: 'submit' }, 'Vào xem')));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (parseInt(inp.value, 10) === a + b) { parentOpen = true; go('parent'); }
+    else { err.textContent = 'Chưa đúng, vui lòng thử lại.'; inp.value = ''; }
+  });
+  s.append(form);
+}
+function minutesChart(hist) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(today); d.setDate(d.getDate() - 13 + i); return { d, min: 0, n: 0, ft: 0, q: 0 }; });
+  for (const r of hist) {
+    const t = new Date(r.played_at); t.setHours(0, 0, 0, 0);
+    const k = Math.round((today - t) / 86400000);
+    if (k >= 0 && k < 14) { const x = days[13 - k]; x.min += r.duration_ms / 60000; x.n++; x.ft += r.first_try; x.q += r.questions; }
   }
+  const W = 700, H = 220, pl = 34, pb = 28, pt = 14, top = Math.max(10, Math.ceil(Math.max(...days.map(d => d.min)) / 5) * 5);
+  const y = v => H - pb - v / top * (H - pb - pt), bw = (W - pl) / 14;
+  let g = '';
+  for (const v of [0, top / 2, top]) g += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e8dcc4" stroke-width="1"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" class="ax">${v}</text>`;
+  days.forEach((x, i) => {
+    const x0 = pl + i * bw + bw * .2, w = bw * .6, base = y(0);
+    const label = `${x.d.getDate()}/${x.d.getMonth() + 1}`;
+    if (x.min > 0) {
+      const top0 = Math.min(y(x.min), base - 3), r = Math.min(4, (base - top0) / 2);
+      const tip = `${label}: ${Math.round(x.min)} phút, ${x.n} bài, đúng lần đầu ${pct(x.ft, x.q)}%`;
+      g += `<path class="bar" d="M${x0} ${base} V${top0 + r} Q${x0} ${top0} ${x0 + r} ${top0} H${x0 + w - r} Q${x0 + w} ${top0} ${x0 + w} ${top0 + r} V${base} Z"><title>${tip}</title></path>`;
+      g += `<rect x="${pl + i * bw}" y="${pt}" width="${bw}" height="${H - pb - pt}" fill="transparent"><title>${tip}</title></rect>`;
+    }
+    if (i % 2 === 1 || i === 13) g += `<text x="${x0 + w / 2}" y="${H - 8}" text-anchor="middle" class="ax">${i === 13 ? 'Hôm nay' : label}</text>`;
+  });
+  return h('figure', { class: 'chart' }, h('figcaption', null, 'Số phút học mỗi ngày, 14 ngày gần nhất'), h('div', { class: 'chartbox', html: `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ số phút học mỗi ngày">${g}</svg>` }));
+}
+function renderParent(s) {
+  if (sb && !session) { renderLogin(s); return; }
+  if (!parentOpen) { renderGate(s); return; }
+  const hist = store.history.slice().sort((a, b) => a.played_at < b.played_at ? -1 : 1);
   const recs = ALL_LESSONS.map(x => store.lessons[x.l.id]).filter(Boolean);
   const done = recs.length;
   const q = recs.reduce((a, r) => a + r.questions, 0), ft = recs.reduce((a, r) => a + r.firstTry, 0);
-  const ms = recs.reduce((a, r) => a + r.ms, 0);
-  const mins = Math.round(ms / 60000);
+  const mins = Math.round(recs.reduce((a, r) => a + r.ms, 0) / 60000);
+  const syncLine = !sb ? 'Chưa kết nối máy chủ (đang offline). Dữ liệu đang lưu trên máy này và sẽ đồng bộ khi có mạng.'
+    : syncState.err ? `Chưa đồng bộ được: ${syncState.err}` + (store.pending.length ? ` Còn ${store.pending.length} lượt chơi đang chờ.` : '')
+    : store.pending.length ? `Còn ${store.pending.length} lượt chơi đang chờ đồng bộ.`
+    : syncState.at ? `Đã đồng bộ lúc ${fmtDT(syncState.at)}.` : 'Đang đồng bộ…';
+  const acct = h('div', { class: 'acct' },
+    h('div', null, session ? h('b', null, session.user.email) : h('b', null, 'Chưa đăng nhập'), h('p', null, syncLine)),
+    sb ? h('div', { class: 'btns' },
+      h('button', { class: 'toggle', type: 'button', onclick: async e => { e.target.disabled = true; await sync(); go('parent'); } }, '⟳ Đồng bộ ngay'),
+      h('button', { class: 'toggle', type: 'button', onclick: async () => {
+        await sb.auth.signOut().catch(() => {});
+        const st = store.settings; store = freshStore(); store.settings = st; save();
+        parentOpen = false; toast('Đã đăng xuất'); go('map');
+      } }, 'Đăng xuất')) : null);
   const p = h('div', { class: 'panel' },
-    h('h1', null, 'Tiến độ của bé'),
-    h('p', { class: 'lead' }, 'Dữ liệu chỉ lưu trên trình duyệt của máy này.'),
+    h('h1', null, 'Tiến độ của bé'), acct,
     h('div', { class: 'tiles' },
       h('div', { class: 'tile' }, h('div', { class: 'v' }, `${done}/${ALL_LESSONS.length}`), h('div', { class: 'k' }, 'Bài đã hoàn thành')),
       h('div', { class: 'tile' }, h('div', { class: 'v' }, `${totalStars()}/${ALL_LESSONS.length * 3}`), h('div', { class: 'k' }, 'Số sao')),
-      h('div', { class: 'tile' }, h('div', { class: 'v' }, q ? `${Math.round(ft / q * 100)}%` : '–'), h('div', { class: 'k' }, 'Đúng ngay lần đầu')),
-      h('div', { class: 'tile' }, h('div', { class: 'v' }, `${mins} phút`), h('div', { class: 'k' }, 'Thời gian học'))));
+      h('div', { class: 'tile' }, h('div', { class: 'v' }, q ? `${pct(ft, q)}%` : '–'), h('div', { class: 'k' }, 'Đúng ngay lần đầu')),
+      h('div', { class: 'tile' }, h('div', { class: 'v' }, `${mins} phút`), h('div', { class: 'k' }, `Tổng thời gian · ${hist.length} lượt chơi`))),
+    minutesChart(hist));
+
   const tb = h('tbody');
   TOPICS.filter(t => !t.soon).forEach(t => {
     tb.append(h('tr', null, h('td', { class: 'topic', colspan: '6' }, `Chủ đề ${t.n}. ${t.name}`)));
     playable(t).forEach(l => {
       const r = store.lessons[l.id];
-      const acc = r && r.questions ? Math.round(r.firstTry / r.questions * 100) : null;
+      const acc = r ? pct(r.firstTry, r.questions) : null;
+      const plays = hist.filter(x => x.lesson_id === l.id);
+      let trend = '–';
+      if (plays.length >= 2) {
+        const f = pct(plays[0].first_try, plays[0].questions), z = pct(plays[plays.length - 1].first_try, plays[plays.length - 1].questions);
+        trend = `${f}% → ${z}% ${z > f ? '↑' : z < f ? '↓' : '='}`;
+      } else if (plays.length === 1) trend = 'Mới chơi 1 lần';
       const flag = acc == null ? h('span', { class: 'flag none' }, 'Chưa học') : acc < 70 ? h('span', { class: 'flag low' }, 'Cần luyện thêm') : h('span', { class: 'flag ok' }, 'Tốt');
       tb.append(h('tr', null,
         h('td', null, `Bài ${l.no}. ${l.title}`),
         h('td', null, r ? '⭐'.repeat(r.best) : '–'),
         h('td', null, r ? String(r.plays) : '0'),
         h('td', null, acc == null ? '–' : `${acc}%`),
-        h('td', null, r ? new Date(r.lastAt).toLocaleDateString('vi-VN') : '–'),
+        h('td', null, trend),
         h('td', null, flag)));
     });
   });
-  p.append(h('div', { class: 'tblwrap' }, h('table', null, h('thead', null, h('tr', null, ['Bài', 'Sao tốt nhất', 'Lượt chơi', 'Đúng lần đầu', 'Lần cuối', 'Nhận xét'].map(x => h('th', null, x)))), tb)));
+  p.append(h('h2', null, 'Theo từng bài'),
+    h('div', { class: 'tblwrap' }, h('table', null, h('thead', null, h('tr', null, ['Bài', 'Sao tốt nhất', 'Lượt chơi', 'Đúng lần đầu', 'Lần đầu → gần nhất', 'Nhận xét'].map(x => h('th', null, x)))), tb)));
+
+  const byId = Object.fromEntries(ALL_LESSONS.map(x => [x.l.id, x.l]));
+  const recent = hist.slice(-15).reverse();
+  p.append(h('h2', null, 'Lịch sử chơi gần đây'),
+    recent.length ? h('div', { class: 'tblwrap' }, h('table', null,
+      h('thead', null, h('tr', null, ['Thời gian', 'Bài', 'Sao', 'Đúng lần đầu', 'Thời lượng'].map(x => h('th', null, x)))),
+      h('tbody', null, recent.map(r => h('tr', null,
+        h('td', null, fmtDT(Date.parse(r.played_at))),
+        h('td', null, `Bài ${r.lesson_no}. ${byId[r.lesson_id] ? byId[r.lesson_id].title : ''}`),
+        h('td', null, '⭐'.repeat(r.stars)),
+        h('td', null, `${r.first_try}/${r.questions}`),
+        h('td', null, `${Math.max(1, Math.round(r.duration_ms / 60000))} phút`))))))
+      : h('p', { class: 'note' }, 'Chưa có lượt chơi nào.'));
 
   const voiceNote = !hasTTS ? 'Trình duyệt này không hỗ trợ giọng đọc.' : (voicesKnown && !viVoice) ? 'Máy chưa có giọng đọc tiếng Việt. Trên iPad: Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói › Tiếng Việt, rồi tải một giọng (ví dụ Linh).' : viVoice ? `Đang dùng giọng: ${viVoice.name}.` : 'Giọng đọc tiếng Việt sẽ dùng khi bé bắt đầu chơi.';
   const tog = (key, label, note) => {
@@ -1095,20 +1266,23 @@ function renderParent(s) {
     b.addEventListener('click', () => { store.settings[key] = !store.settings[key]; save(); go('parent'); });
     return h('div', { class: 'setrow' }, h('div', null, h('b', null, label), note ? h('p', null, note) : null), b);
   };
-  const resetRow = h('div', { class: 'setrow' }, h('div', null, h('b', null, 'Xoá tiến độ'), h('p', null, 'Xoá toàn bộ sao, sticker và lịch sử học trên máy này.')));
+  const resetRow = h('div', { class: 'setrow' }, h('div', null, h('b', null, 'Xoá tiến độ'), h('p', null, session ? 'Xoá toàn bộ sao, sticker và lịch sử học của tài khoản này, trên máy chủ và trên máy này.' : 'Xoá toàn bộ sao, sticker và lịch sử học trên máy này.')));
   const resetBtn = h('button', { class: 'toggle danger', type: 'button' }, 'Xoá…');
   resetBtn.addEventListener('click', () => {
     resetRow.replaceChildren(h('div', null, h('b', null, 'Chắc chắn xoá hết?'), h('p', null, 'Không thể khôi phục.')),
       h('div', { class: 'btns' },
         h('button', { class: 'toggle', type: 'button', onclick: () => go('parent') }, 'Huỷ'),
-        h('button', { class: 'toggle danger', type: 'button', onclick: () => { const st = store.settings; store = freshStore(); store.settings = st; save(); toast('Đã xoá tiến độ'); go('parent'); } }, 'Xoá hết')));
+        h('button', { class: 'toggle danger', type: 'button', onclick: async () => {
+          if (sb && session) { const { error } = await sb.from('toan1_play_sessions').delete().eq('user_id', session.user.id); if (error) { toast('Không xoá được trên máy chủ. Kiểm tra mạng.'); return; } }
+          const st = store.settings; store = freshStore(); store.settings = st; save(); toast('Đã xoá tiến độ'); go('parent');
+        } }, 'Xoá hết')));
   });
   resetRow.append(resetBtn);
-  p.append(h('div', { class: 'settings' },
+  p.append(h('h2', null, 'Cài đặt'), h('div', { class: 'settings' },
     tog('voice', 'Giọng đọc tiếng Việt', voiceNote),
     tog('sfx', 'Âm thanh hiệu ứng', null),
     resetRow));
-  p.append(h('p', { class: 'note' }, 'Nội dung bám theo Toán 1, bộ Kết nối tri thức với cuộc sống: Chủ đề 1 (Bài 1–6), Chủ đề 2 (Bài 7–9), Chủ đề 3 (Bài 10–11). Mỗi bài khoảng 3–5 phút, 6–8 câu. Sao: sai tối đa 1 lần được 3 sao, sai 2–4 lần được 2 sao. Sau 2 lần sai, đáp án đúng sẽ nhấp nháy để gợi ý.'),
+  p.append(h('p', { class: 'note' }, 'Nội dung bám theo Toán 1, bộ Kết nối tri thức với cuộc sống: Chủ đề 1 (Bài 1–6), Chủ đề 2 (Bài 7–9), Chủ đề 3 (Bài 10–11). Mỗi bài khoảng 3–5 phút, 6–8 câu. Sao: sai tối đa 1 lần được 3 sao, sai 2–4 lần được 2 sao. Sau 2 lần sai, đáp án đúng sẽ nhấp nháy để gợi ý. Đăng xuất sẽ xoá dữ liệu trên máy này, dữ liệu trên máy chủ vẫn còn.'),
     h('div', { class: 'btns', style: 'margin-top:12px;justify-content:flex-start' }, h('button', { class: 'btn', type: 'button', onclick: () => { parentOpen = false; go('map'); } }, '🔒 Khoá và quay lại')));
   s.append(p);
 }
@@ -1116,6 +1290,12 @@ function renderParent(s) {
 /* ================= boot ================= */
 document.addEventListener('gesturestart', e => e.preventDefault());
 go('map');
+if (sb) {
+  sb.auth.getSession().then(({ data }) => { session = data.session; if (session) sync(); }).catch(() => {});
+  sb.auth.onAuthStateChange((_e, s2) => { session = s2; });
+  window.addEventListener('online', () => sync());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+}
 })();
 </script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
