@@ -333,6 +333,7 @@ td.topic { background: #fff3d9; font-weight: 800; }
 .login label { font-weight: 800; font-size: 15px; }
 .login input { font-size: 20px; font-family: var(--body); width: 100%; box-sizing: border-box; text-align: left; border-radius: 14px; border: 3px solid var(--sand-deep); padding: 10px 12px; margin: 0 0 6px; }
 .login .btns { justify-content: center; margin-top: 4px; }
+.linkbtn { border: 0; background: none; color: var(--sea-deep); font-weight: 800; font-size: 16px; text-decoration: underline; justify-self: center; padding: 8px; min-height: 44px; }
 .chart { margin: 0; background: #fff; border-radius: 18px; padding: 12px 14px 6px; }
 .chart figcaption { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
 .chartbox { overflow-x: auto; }
@@ -1112,7 +1113,7 @@ const fmtDT = ms => new Date(ms).toLocaleString('vi-VN', { day: '2-digit', month
 const pct = (a, b) => b ? Math.round(a / b * 100) : null;
 function authMsg(e) {
   const m = (e && e.message) || '';
-  if (/invalid login/i.test(m)) return 'Sai email hoặc mật khẩu.';
+  if (/invalid login/i.test(m)) return 'Sai email hoặc mật khẩu. Nếu quên mật khẩu, bấm “Quên mật khẩu?”.';
   if (/not confirmed/i.test(m)) return 'Email chưa được xác nhận. Vui lòng mở thư xác nhận trong hộp thư, rồi đăng nhập lại.';
   if (/already registered/i.test(m)) return 'Email này đã có tài khoản. Hãy bấm Đăng nhập.';
   if (/password/i.test(m)) return 'Mật khẩu cần ít nhất 6 ký tự.';
@@ -1126,13 +1127,14 @@ function renderLogin(s) {
   const busy = on => form.querySelectorAll('button').forEach(b => b.disabled = on);
   const done = async () => { parentOpen = true; msg.textContent = 'Đang tải dữ liệu…'; await sync(); go('parent'); };
   const signUp = h('button', { class: 'btn', type: 'button' }, 'Tạo tài khoản mới');
+  const forgot = h('button', { class: 'linkbtn', type: 'button' }, 'Quên mật khẩu?');
   const form = h('form', { class: 'panel gate login' },
     h('h1', null, 'Đăng nhập phụ huynh'),
     h('p', { class: 'lead' }, 'Đăng nhập để lưu tiến độ của bé lên máy chủ và xem trên mọi thiết bị.'),
     h('label', { for: 'login-email' }, 'Email (tên đăng nhập)'), email,
     h('label', { for: 'login-pass' }, 'Mật khẩu'), pass,
     msg,
-    h('div', { class: 'btns' }, h('button', { class: 'btn main', type: 'submit' }, 'Đăng nhập'), signUp));
+    h('div', { class: 'btns' }, h('button', { class: 'btn main', type: 'submit' }, 'Đăng nhập'), signUp), forgot);
   form.addEventListener('submit', async e => {
     e.preventDefault(); busy(true); msg.textContent = '';
     const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: pass.value });
@@ -1147,7 +1149,19 @@ function renderLogin(s) {
     busy(false);
     if (error) { msg.textContent = authMsg(error); return; }
     if (data.session) { done(); return; }
-    msg.textContent = 'Đã tạo tài khoản. Vui lòng mở email xác nhận, rồi quay lại đây bấm Đăng nhập.';
+    // Supabase answers a sign-up for an existing email with success but sends no email; it marks it with an empty identities list.
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      msg.textContent = 'Email này đã có tài khoản rồi nên không có email xác nhận mới. Hãy đăng nhập bằng mật khẩu của tài khoản đó, hoặc bấm “Quên mật khẩu?” để đặt mật khẩu mới.';
+      return;
+    }
+    msg.textContent = 'Đã tạo tài khoản. Vui lòng mở email xác nhận (xem cả mục Thư rác), rồi quay lại đây bấm Đăng nhập.';
+  });
+  forgot.addEventListener('click', async () => {
+    if (!email.checkValidity() || !email.value.trim()) { msg.textContent = 'Nhập email của tài khoản trước, rồi bấm “Quên mật khẩu?”.'; email.focus(); return; }
+    busy(true); msg.textContent = '';
+    const { error } = await sb.auth.resetPasswordForEmail(email.value.trim(), { redirectTo: location.origin + location.pathname });
+    busy(false);
+    msg.textContent = error ? authMsg(error) : 'Đã gửi email đặt lại mật khẩu. Mở link trong email trên máy này để đặt mật khẩu mới (xem cả mục Thư rác).';
   });
   s.append(form);
 }
@@ -1192,7 +1206,26 @@ function minutesChart(hist) {
   });
   return h('figure', { class: 'chart' }, h('figcaption', null, 'Số phút học mỗi ngày, 14 ngày gần nhất'), h('div', { class: 'chartbox', html: `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ số phút học mỗi ngày">${g}</svg>` }));
 }
+let recovering = false;
+function renderNewPassword(s) {
+  const pass = h('input', { id: 'new-pass', type: 'password', autocomplete: 'new-password', placeholder: 'Ít nhất 6 ký tự', minlength: '6', required: true });
+  const msg = h('div', { class: 'err', role: 'alert' });
+  const form = h('form', { class: 'panel gate login' },
+    h('h1', null, 'Đặt mật khẩu mới'),
+    h('p', { class: 'lead' }, session ? session.user.email : ''),
+    h('label', { for: 'new-pass' }, 'Mật khẩu mới'), pass, msg,
+    h('div', { class: 'btns' }, h('button', { class: 'btn main', type: 'submit' }, 'Lưu mật khẩu')));
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (pass.value.length < 6) { msg.textContent = 'Mật khẩu cần ít nhất 6 ký tự.'; return; }
+    const { error } = await sb.auth.updateUser({ password: pass.value });
+    if (error) { msg.textContent = 'Link đặt lại đã hết hạn hoặc lỗi mạng. Hãy bấm “Quên mật khẩu?” lần nữa.'; return; }
+    recovering = false; parentOpen = true; toast('Đã đổi mật khẩu'); await sync(); go('parent');
+  });
+  s.append(form);
+}
 function renderParent(s) {
+  if (sb && session && recovering) { renderNewPassword(s); return; }
   if (sb && !session) { renderLogin(s); return; }
   if (!parentOpen) { renderGate(s); return; }
   const hist = store.history.slice().sort((a, b) => a.played_at < b.played_at ? -1 : 1);
@@ -1292,7 +1325,11 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 go('map');
 if (sb) {
   sb.auth.getSession().then(({ data }) => { session = data.session; if (session) sync(); }).catch(() => {});
-  sb.auth.onAuthStateChange((_e, s2) => { session = s2; });
+  sb.auth.onAuthStateChange((ev, s2) => {
+    session = s2;
+    if (ev === 'PASSWORD_RECOVERY') { recovering = true; setTimeout(() => go('parent'), 0); }
+    if (ev === 'SIGNED_IN' && /type=signup/.test(location.hash)) { setTimeout(() => { toast('Đã xác nhận email. Mời đăng nhập phụ huynh.'); go('parent'); }, 0); }
+  });
   window.addEventListener('online', () => sync());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 }

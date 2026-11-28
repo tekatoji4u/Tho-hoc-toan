@@ -1,5 +1,5 @@
 // Bump this name whenever index.html changes so installed iPads pick up the new version.
-const C = 'dao-toan-v2';
+const C = 'dao-toan-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
 const CACHE_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
