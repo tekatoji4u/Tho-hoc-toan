@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Đảo Toán">
 <meta name="theme-color" content="#1a93c2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -60,7 +61,7 @@ body {
 button { font-family: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
 button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 #app {
-  height: 100%;
+  height: 100%; height: 100dvh;
   display: flex; flex-direction: column;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -165,7 +166,7 @@ main { flex: 1; min-height: 0; position: relative; }
   background: var(--sand); border-radius: 36px; box-shadow: inset 0 -8px 0 var(--sand-deep), 0 8px 0 rgba(0,0,0,.12);
   max-width: 1040px; width: 100%; margin: 0 auto; box-sizing: border-box;
   padding: clamp(14px, 2.4vw, 28px);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 2.4vh, 28px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; justify-content: safe center; gap: clamp(14px, 2.4vh, 28px);
 }
 .board { display: flex; justify-content: center; align-items: center; width: 100%; }
 .options { display: flex; flex-wrap: wrap; gap: clamp(12px, 2vw, 22px); justify-content: center; width: 100%; }
@@ -276,6 +277,80 @@ main { flex: 1; min-height: 0; position: relative; }
 
 .scene { background: #fff; border-radius: 26px; padding: 10px; width: min(100%, 520px); box-sizing: border-box; }
 .scene svg { width: 100%; height: auto; display: block; }
+
+/* auto-fit wrapper (zoom set by fitStage) */
+.fit { display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 2.4vh, 28px); width: 100%; }
+@media (max-height: 560px) and (orientation: landscape) {
+  .fit:has(> .board) { flex-direction: row; justify-content: center; gap: 20px; }
+  .fit:has(> .board) > .options { width: max-content; max-width: 60%; }
+  .fit > .options.rows { min-width: 45%; }
+  .intro { padding: 12px 20px; gap: 6px; }
+  .intro h2 { font-size: 24px; }
+  .intro-goal { font-size: 17px; }
+  .btn.big { font-size: 24px; min-height: 56px; padding: 8px 34px; }
+}
+/* lesson intro */
+.intro { background: #fff; border-radius: 30px; padding: clamp(18px, 3vw, 32px); max-width: 640px; width: 100%; box-sizing: border-box; display: grid; justify-items: center; gap: 12px; text-align: center; box-shadow: 0 6px 0 rgba(0,0,0,.08); }
+.intro-tag { font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .6px; font-size: 15px; }
+.intro h2 { font-family: var(--display); margin: 0; font-size: clamp(28px, 4.4vw, 40px); line-height: 1.1; text-wrap: balance; }
+.intro-goal { margin: 0; font-size: clamp(19px, 2.4vw, 23px); font-weight: 700; line-height: 1.35; text-wrap: pretty; }
+.intro-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.intro-meta span { background: var(--sand); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 16px; }
+.btn.big { font-size: 30px; padding: 14px 44px; min-height: 76px; margin-top: 6px; }
+.res-line { font-weight: 800; color: var(--ink-soft); }
+.isl-done { background: var(--sun); border-radius: 20px; padding: 10px 16px; font-weight: 800; font-size: 19px; }
+
+/* Chủ đề 3–9 boards */
+.num.small { font-size: clamp(44px, 6.4vw, 70px); white-space: nowrap; }
+.options.emoji .opt { font-size: clamp(56px, 8vw, 84px); min-width: clamp(110px, 15vw, 150px); min-height: clamp(110px, 15vw, 150px); }
+.options.cards .opt .tower { margin-top: auto; }
+.solid-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; background: #fff; border-radius: 26px; padding: 12px; max-width: 640px; }
+.solid-row svg { width: clamp(60px, 9vw, 84px); height: auto; }
+.shelf { background: #c98a4b; border-radius: 18px; padding: 10px; display: grid; gap: 10px; width: min(320px, 80%); box-shadow: 0 6px 0 rgba(0,0,0,.12); }
+.shelf-row { background: #f7e3c4; border-radius: 10px; min-height: clamp(66px, 10vh, 92px); display: grid; place-items: center; font-size: clamp(44px, 6vw, 60px); box-shadow: inset 0 -6px 0 #e3c493; }
+.row-scene { background: #fff; border-radius: 26px; padding: 12px clamp(16px, 4vw, 40px) 8px; display: grid; grid-template-columns: repeat(3, auto); gap: 0 clamp(18px, 5vw, 50px); justify-content: center; font-size: clamp(56px, 8vw, 84px); line-height: 1.1; }
+.row-scene .lr { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; color: var(--ink-soft); border-top: 4px solid #8fd06e; padding-top: 4px; }
+.table-scene { display: grid; justify-items: center; font-size: clamp(54px, 7.4vw, 76px); line-height: 1; background: #fff; border-radius: 26px; padding: 12px 30px; }
+.table-scene .tbl { width: clamp(180px, 26vw, 240px); height: 70px; border-top: 16px solid #b06b33; border-radius: 6px 6px 0 0; position: relative; margin-bottom: -60px; }
+.table-scene .tbl::before, .table-scene .tbl::after { content: ""; position: absolute; top: 0; width: 14px; height: 54px; background: #b06b33; border-radius: 0 0 4px 4px; }
+.table-scene .tbl::before { left: 14px; } .table-scene .tbl::after { right: 14px; }
+.table-scene .under { position: relative; top: 2px; }
+.rods { display: flex; gap: clamp(4px, .8vw, 8px); align-items: flex-end; flex-wrap: wrap; justify-content: center; background: #fff; border-radius: 22px; padding: 12px; max-width: 100%; box-sizing: border-box; }
+.rod { display: grid; grid-template-rows: repeat(10, 1fr); gap: 2px; background: #c14b32; padding: 2px; border-radius: 5px; }
+.rod i, .units i { display: block; width: clamp(16px, 2.4vw, 22px); height: clamp(16px, 2.4vw, 22px); background: var(--coral); border-radius: 3px; }
+.units { display: grid; grid-template-columns: repeat(3, auto); gap: 4px; margin-left: 8px; align-self: flex-end; }
+.units i { background: var(--sky); }
+.nline { display: flex; gap: 14px; font-family: var(--display); font-weight: 800; font-size: clamp(56px, 8vw, 84px); line-height: 1; }
+.nline .slot { min-width: 1.6em; }
+.hrow { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 760px; }
+.hrow > span { background: #fff; border-radius: 12px; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: clamp(22px, 3.4vw, 34px); aspect-ratio: 1; box-shadow: 0 3px 0 rgba(0,0,0,.08); }
+.hrow > .slot { border-width: 3px; border-radius: 12px; min-width: 0; min-height: 0; }
+.tower { display: flex; flex-direction: column-reverse; gap: 3px; align-items: center; }
+.tower i { display: block; width: 46px; height: 24px; border-radius: 5px; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
+.options.rows .opt svg { max-width: 100%; height: auto; }
+.measure { display: grid; gap: 6px; background: #fff; border-radius: 22px; padding: 14px; max-width: 100%; overflow-x: auto; box-sizing: border-box; }
+.measure svg { max-width: 100%; height: auto; }
+.blocks { display: flex; }
+.blocks i { display: block; width: 40px; height: 40px; box-sizing: border-box; border: 3px solid #fff; background: #8fd06e; border-radius: 6px; }
+.ruler { background: #fff; border-radius: 22px; padding: 10px; width: min(100%, 560px); box-sizing: border-box; }
+.ruler svg { display: block; width: 100%; }
+.colcalc { display: grid; grid-template-columns: repeat(3, 1.1em); justify-items: center; align-items: center; font-family: var(--display); font-weight: 800; font-size: clamp(60px, 9vw, 92px); line-height: 1.05; background: #fff; border-radius: 26px; padding: 10px 26px 16px; }
+.colcalc .op2 { color: var(--coral); }
+.colcalc .bar { grid-column: 2 / 4; justify-self: stretch; height: 6px; background: var(--ink); border-radius: 3px; margin: 4px 0 8px; }
+.colcalc .slot.wide { grid-column: 2 / 4; justify-self: stretch; font-size: .9em; min-height: 1.2em; }
+.clockbox svg { width: clamp(170px, 26vw, 220px); height: auto; display: block; }
+.week { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.week span { background: #fff; border-radius: 14px; padding: 8px 10px; font-weight: 800; font-size: clamp(16px, 2vw, 20px); min-width: 52px; text-align: center; box-shadow: 0 3px 0 rgba(0,0,0,.08); }
+.week span.today { background: var(--coral); color: #fff; }
+.calsheet { background: #fff; border-radius: 20px; overflow: hidden; width: 200px; text-align: center; box-shadow: 0 6px 0 rgba(0,0,0,.1); }
+.cal-m { background: var(--coral); color: #fff; font-weight: 800; padding: 8px; font-size: 20px; }
+.cal-d { font-family: var(--display); font-weight: 800; font-size: 96px; line-height: 1.1; color: var(--ink); }
+.cal-w { font-weight: 800; font-size: 22px; padding-bottom: 12px; color: var(--ink-soft); }
+@media (max-width: 620px) {
+  .pboard { width: min(420px, 78vw, 40vh); }
+  .hrow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .options.words .opt { min-width: 140px; }
+}
 
 /* result */
 .result { display: grid; justify-items: center; align-content: center; gap: 16px; min-height: 100%; text-align: center; padding-block: 20px; box-sizing: border-box; }
@@ -392,6 +467,36 @@ td.topic { background: #fff3d9; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 }
+
+/* ---------- fit the game to any screen ---------- */
+body.playing #app { padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+body.playing .footbar { display: none; }
+body.playing .level { padding-block: 6px 8px; }
+.level .stage, .level .lv-prompt { max-width: 1400px; }
+@media (max-width: 620px) {
+  .level .mascot { width: 64px; }
+  .level .round { width: 50px; height: 50px; font-size: 24px; }
+  .level .dots i { width: 16px; height: 16px; }
+  .level .bubble { font-size: 19px; padding: 10px 14px; }
+  .level .stage { border-radius: 26px; padding: 12px 10px; }
+}
+@media (max-height: 560px) {
+  .level .lv-top { gap: 8px; }
+  .level .round { width: 46px; height: 46px; font-size: 22px; }
+  .level .dots i { width: 14px; height: 14px; }
+  .level .lv-prompt { margin: 4px auto; gap: 12px; }
+  .level .mascot { width: 54px; }
+  .level .bubble { font-size: 18px; padding: 8px 14px; }
+  .level .stage { border-radius: 22px; padding: 10px; gap: 10px; }
+  .level .opt { min-width: clamp(64px, 16vh, 100px); min-height: clamp(64px, 16vh, 100px); font-size: clamp(32px, 9vh, 58px); }
+  .level .options.words .opt { min-height: 64px; font-size: 22px; min-width: 150px; }
+  .level .options.shapes .opt, .level .options.emoji .opt { min-width: clamp(80px, 22vh, 140px); min-height: clamp(80px, 22vh, 140px); }
+  .level .options.shapes .opt svg { width: clamp(64px, 18vh, 120px); }
+  .result .card { padding: 14px 24px; gap: 6px; }
+  .result .mascot { width: 64px; }
+  .bigstars { font-size: 48px; }
+  .got-stk { font-size: 52px; }
+}
 </style>
 
 <div id="app">
@@ -505,16 +610,18 @@ function pickVoice() {
   } catch (e) {}
 }
 if (hasTTS) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
-function speak(text) {
-  if (!store.settings.voice || !hasTTS) return;
-  if (voicesKnown && !viVoice) return; // no Vietnamese voice: stay quiet rather than mispronounce
+function speak(text, onEnd) {
+  if (!store.settings.voice || !hasTTS) return false;
+  if (voicesKnown && !viVoice) return false; // no Vietnamese voice: stay quiet rather than mispronounce
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'vi-VN'; if (viVoice) u.voice = viVoice;
     u.rate = 0.88; u.pitch = 1.1;
+    if (onEnd) u.onend = onEnd;
     speechSynthesis.speak(u);
-  } catch (e) {}
+    return true;
+  } catch (e) { return false; }
 }
 function hush() { try { hasTTS && speechSynthesis.cancel(); } catch (e) {} }
 let actx = null;
@@ -780,32 +887,317 @@ function qSubExpr() {
   };
 }
 
+/* ================= more question types (Chủ đề 3–9) ================= */
+const viNum = n => {
+  if (n <= 10) return NUMW[n];
+  if (n === 100) return 'một trăm';
+  const t = Math.floor(n / 10), u = n % 10, head = t === 1 ? 'mười' : NUMW[t] + ' mươi';
+  if (!u) return head;
+  if (u === 1) return head + (t === 1 ? ' một' : ' mốt');
+  if (u === 5) return head + ' lăm';
+  if (u === 4 && t > 1) return head + ' tư';
+  return head + ' ' + NUMW[u];
+};
+const sorted3 = vals => [...new Set(vals)].slice(0, 3).sort((a, b) => a - b).map(v => ({ label: String(v), value: v }));
+function opts2(n, lo = 10, hi = 99) {
+  const sw = (n % 10) * 10 + Math.floor(n / 10);
+  const pool = shuffle([sw, n + 10, n - 10, n + 1, n - 1].filter(v => v >= lo && v <= hi && v !== n && (v !== sw || n % 10 !== 0)));
+  return sorted3([n, ...pool]);
+}
+const exprEl = (...parts) => h('div', { class: 'expr' }, parts.map(p => p === '?' ? h('span', { class: 'slot' }, '?') : String(p)));
+
+/* --- Chủ đề 3: tìm số còn thiếu, so sánh phép tính --- */
+function qMissing(op) {
+  if (op === '+') {
+    const a = rand(0, 9), b = rand(0, 10 - a), s = a + b;
+    return { kind: 'choice', text: `${a} + ? = ${s}`, say: `${a} cộng mấy bằng ${s}?`, board: () => h('div', { class: 'col' }, exprEl(a, '+', '?', '=', s), tenFrame([[a, 'a'], [b, 'b']])), options: numOpts(b, 0, 10), answer: b, praise: `${a} cộng ${b} bằng ${s}.` };
+  }
+  const a = rand(2, 10), b = rand(0, a), r = a - b;
+  return { kind: 'choice', text: `${a} − ? = ${r}`, say: `${a} trừ mấy bằng ${r}?`, board: () => h('div', { class: 'col' }, exprEl(a, '−', '?', '=', r), tenFrame([[r, 'a'], [b, 'x']])), options: numOpts(b, 0, 10), answer: b, praise: `${a} trừ ${b} bằng ${r}.` };
+}
+function qCmpExpr() {
+  const add = Math.random() < .5;
+  const a = rand(1, 7), b = add ? rand(0, 10 - a) : rand(0, a), v = add ? a + b : a - b;
+  const c = Math.max(0, Math.min(10, v + pick([-1, 0, 0, 1, 2, -2])));
+  const sign = v > c ? '>' : v < c ? '<' : '=', word = { '>': 'lớn hơn', '<': 'bé hơn', '=': 'bằng' };
+  const e = `${a} ${add ? '+' : '−'} ${b}`;
+  return {
+    kind: 'choice', text: `${e} ? ${c}`, say: `Tính ${a} ${add ? 'cộng' : 'trừ'} ${b} trước, rồi chọn dấu lớn hơn, bé hơn hay bằng ${c}.`,
+    board: () => h('div', { class: 'cmp' }, h('div', { class: 'cmp-side' }, h('div', { class: 'num small' }, e)), h('div', { class: 'slot' }, '?'), h('div', { class: 'cmp-side' }, h('div', { class: 'num' }, String(c)))),
+    options: ['>', '<', '='].map(s => ({ label: s, sub: word[s], value: s })), answer: sign, praise: `${e} bằng ${v}, mà ${v} ${word[sign]} ${c}.`,
+  };
+}
+
+/* --- Chủ đề 4: hình khối và vị trí --- */
+const SOLIDS = { lp: 'khối lập phương', hcn: 'khối hộp chữ nhật', cau: 'khối cầu', tru: 'khối trụ' };
+function solidSVG(type, c = '#3fa7f5', size = 120) {
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = x => Math.max(0, Math.min(255, Math.round(x * k))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+  let g;
+  if (type === 'lp') g = `<polygon points="50,14 84,30 50,46 16,30" fill="${shade(c, 1.15)}"/><polygon points="16,30 50,46 50,86 16,70" fill="${c}"/><polygon points="50,46 84,30 84,70 50,86" fill="${shade(c, .75)}"/>`;
+  else if (type === 'hcn') g = `<polygon points="30,26 90,26 76,40 16,40" fill="${shade(c, 1.15)}"/><polygon points="16,40 76,40 76,78 16,78" fill="${c}"/><polygon points="76,40 90,26 90,64 76,78" fill="${shade(c, .75)}"/>`;
+  else if (type === 'cau') g = `<circle cx="50" cy="50" r="34" fill="${c}"/><ellipse cx="40" cy="38" rx="11" ry="8" fill="#fff" opacity=".45"/>`;
+  else g = `<rect x="26" y="24" width="48" height="54" fill="${c}"/><ellipse cx="50" cy="78" rx="24" ry="9" fill="${c}"/><ellipse cx="50" cy="24" rx="24" ry="9" fill="${shade(c, 1.2)}"/>`;
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><g stroke="rgba(0,0,0,.28)" stroke-width="2.5" stroke-linejoin="round">${g}</g></svg>`;
+}
+function qSolidFind(type) {
+  const cols = shuffle(SCOL);
+  return { kind: 'choice', layout: 'shapes', text: `Chạm vào ${SOLIDS[type]}.`, say: `Chạm vào ${SOLIDS[type]}.`, options: shuffle(Object.keys(SOLIDS)).map((k, i) => ({ label: svgNode(solidSVG(k, cols[i], 140)), value: k })), answer: type, praise: `Đây là ${SOLIDS[type]}.` };
+}
+function qSolidObject(type) {
+  const obj = type === 'lp' ? { e: '🎲', n: 'con xúc xắc' } : pick([{ e: '📦', n: 'cái hộp quà' }, { e: '🧱', n: 'viên gạch' }]);
+  const others = type === 'lp' ? [pick(['📦', '🧱']), '⚽', '🥫'] : ['🎲', '⚽', '🥫'];
+  return { kind: 'choice', layout: 'emoji', text: `Đồ vật nào có dạng ${SOLIDS[type]}?`, say: `Đồ vật nào có dạng ${SOLIDS[type]}?`, options: shuffle([obj.e, ...others]).map(e => ({ label: e, value: e })), answer: obj.e, praise: `${cap(obj.n)} có dạng ${SOLIDS[type]}.` };
+}
+function qSolidCount() {
+  const target = pick(['lp', 'hcn']), n = rand(1, 4), total = rand(5, 7);
+  const kinds = shuffle([...Array(n).fill(target), ...Array(total - n).fill(target === 'lp' ? 'hcn' : 'lp')]);
+  return {
+    kind: 'choice', text: `Có mấy ${SOLIDS[target]}?`, say: `Đếm xem có mấy ${SOLIDS[target]}?`,
+    board: () => h('div', { class: 'solid-row' }, kinds.map(k => svgNode(solidSVG(k, pick(SCOL), 84)))),
+    options: numOpts(n, 0, 7), answer: n, praise: `Có ${n} ${SOLIDS[target]}.`,
+  };
+}
+const THINGS_POS = [{ e: '⚽', n: 'quả bóng' }, { e: '🧸', n: 'gấu bông' }, { e: '📚', n: 'chồng sách' }, { e: '🚗', n: 'ô tô' }, { e: '🪀', n: 'yo-yo' }, { e: '🎁', n: 'hộp quà' }, { e: '🪁', n: 'con diều' }];
+function qShelf() {
+  const items = shuffle(THINGS_POS).slice(0, 3);
+  const k = rand(0, 2), ask = Math.random() < .5;
+  const where = ['ngăn trên cùng', 'ngăn giữa', 'ngăn dưới cùng'];
+  const shelf = () => h('div', { class: 'shelf' }, items.map(x => h('div', { class: 'shelf-row' }, h('span', null, x.e))));
+  if (ask) return { kind: 'choice', layout: 'emoji', text: `Đồ vật nào ở ${where[k]}?`, say: `Đồ vật nào ở ${where[k]}?`, board: shelf, options: items.map(x => ({ label: x.e, value: x.e })), answer: items[k].e, praise: `${cap(items[k].n)} ở ${where[k]}.` };
+  return { kind: 'choice', layout: 'words', text: `${cap(items[k].n)} ở ngăn nào?`, say: `${cap(items[k].n)} ở ngăn nào?`, board: shelf, options: where.map((nm, i) => ({ label: cap(nm), value: i })), answer: k, praise: `${cap(items[k].n)} ở ${where[k]}.` };
+}
+const ANIMALS = [{ e: '🐶', n: 'cún' }, { e: '🐱', n: 'mèo' }, { e: '🐰', n: 'thỏ' }, { e: '🐻', n: 'gấu' }, { e: '🐷', n: 'heo' }, { e: '🐸', n: 'ếch' }, { e: '🐵', n: 'khỉ' }];
+function qRow() {
+  const a = shuffle(ANIMALS).slice(0, 3), mode = pick(['giua', 'trai', 'phai']);
+  const board = () => h('div', { class: 'row-scene' }, a.map(x => h('span', null, x.e)), h('div', { class: 'lr' }, h('span', null, '◀ Bên trái'), h('span', null, 'Bên phải ▶')));
+  const opts = shuffle(a).map(x => ({ label: x.e, value: x.e }));
+  if (mode === 'giua') return { kind: 'choice', layout: 'emoji', text: 'Con vật nào đứng ở giữa?', say: 'Con vật nào đứng ở giữa?', board, options: opts, answer: a[1].e, praise: `Bạn ${a[1].n} đứng ở giữa.` };
+  const left = mode === 'trai', ans = left ? a[0] : a[2];
+  return { kind: 'choice', layout: 'emoji', text: `Con nào ở bên ${left ? 'trái' : 'phải'} bạn ${a[1].n}?`, say: `Con vật nào đứng ở bên ${left ? 'trái' : 'phải'} bạn ${a[1].n}?`, board, options: opts, answer: ans.e, praise: `Bạn ${ans.n} ở bên ${left ? 'trái' : 'phải'} bạn ${a[1].n}.` };
+}
+function qAboveBelow() {
+  const [x, y] = shuffle(ANIMALS).slice(0, 2), up = Math.random() < .5;
+  return {
+    kind: 'choice', layout: 'emoji', text: `Con nào ở ${up ? 'trên' : 'dưới'} cái bàn?`, say: `Con vật nào ở ${up ? 'trên' : 'dưới'} cái bàn?`,
+    board: () => h('div', { class: 'table-scene' }, h('span', { class: 'on' }, x.e), h('div', { class: 'tbl' }), h('span', { class: 'under' }, y.e)),
+    options: shuffle([x, y]).map(a => ({ label: a.e, value: a.e })), answer: up ? x.e : y.e, praise: `Bạn ${up ? x.n : y.n} ở ${up ? 'trên' : 'dưới'} cái bàn.`,
+  };
+}
+
+/* --- Chủ đề 6: số có hai chữ số --- */
+const rodsEl = n => h('div', { class: 'rods' }, Array.from({ length: Math.floor(n / 10) }, () => h('div', { class: 'rod' }, Array.from({ length: 10 }, () => h('i')))), h('div', { class: 'units' }, Array.from({ length: n % 10 }, () => h('i'))));
+function qTensCount(lo = 11, hi = 99) {
+  const n = rand(lo, hi);
+  return { kind: 'choice', text: 'Có tất cả bao nhiêu khối vuông?', say: 'Mỗi thanh là một chục khối vuông. Có tất cả bao nhiêu khối vuông?', board: () => rodsEl(n), options: opts2(n), answer: n, praise: `${Math.floor(n / 10)} chục và ${n % 10} đơn vị là ${viNum(n)}.` };
+}
+function qNumWord() {
+  const n = rand(11, 99);
+  return { kind: 'choice', text: `“${cap(viNum(n))}” viết là số nào?`, say: `Số ${viNum(n)} viết là số nào?`, board: () => h('button', { class: 'ear', type: 'button', onclick: () => speak(viNum(n)) }, '👂', h('span', null, 'Nghe lại')), options: opts2(n), answer: n, praise: `${cap(viNum(n))} viết là ${n}.` };
+}
+function qTensOnes() {
+  const n = rand(11, 99), t = Math.floor(n / 10), u = n % 10;
+  const cands = [[t, u], [u, t], [t + 1, u], [t, (u + 1) % 10]].filter(([a, b]) => a >= 1 && a <= 9);
+  const seen = new Set(), opts = [];
+  for (const [a, b] of cands) { const k = `${a}|${b}`; if (!seen.has(k) && opts.length < 3) { seen.add(k); opts.push({ label: `${a} chục ${b} đơn vị`, value: k }); } }
+  return { kind: 'choice', layout: 'words', text: `${n} gồm mấy chục và mấy đơn vị?`, say: `${n} gồm mấy chục và mấy đơn vị?`, board: () => h('div', { class: 'bignum' }, String(n)), options: shuffle(opts), answer: `${t}|${u}`, praise: `${n} gồm ${t} chục và ${u} đơn vị.` };
+}
+function qCmp2() {
+  const a = rand(10, 99); let b = Math.random() < .35 ? Math.floor(a / 10) * 10 + rand(0, 9) : rand(10, 99);
+  if (Math.random() < .12) b = a;
+  const sign = a > b ? '>' : a < b ? '<' : '=', word = { '>': 'lớn hơn', '<': 'bé hơn', '=': 'bằng' };
+  return {
+    kind: 'choice', text: `Chọn dấu: ${a} ? ${b}`, say: `So sánh hàng chục trước. ${a} lớn hơn, bé hơn, hay bằng ${b}?`,
+    board: () => h('div', { class: 'cmp' }, h('div', { class: 'cmp-side' }, h('div', { class: 'num' }, String(a))), h('div', { class: 'slot' }, '?'), h('div', { class: 'cmp-side' }, h('div', { class: 'num' }, String(b)))),
+    options: ['>', '<', '='].map(s => ({ label: s, sub: word[s], value: s })), answer: sign, praise: `${a} ${word[sign]} ${b}.`,
+  };
+}
+function qMaxMin() {
+  const big = Math.random() < .5, vals = []; while (vals.length < 4) { const v = rand(10, 99); if (!vals.includes(v)) vals.push(v); }
+  const ans = big ? Math.max(...vals) : Math.min(...vals);
+  return { kind: 'choice', text: `Số nào ${big ? 'lớn nhất' : 'bé nhất'}?`, say: `Trong các số này, số nào ${big ? 'lớn nhất' : 'bé nhất'}?`, options: vals.map(v => ({ label: String(v), value: v })), answer: ans, praise: `${ans} là số ${big ? 'lớn nhất' : 'bé nhất'}.` };
+}
+function qNeighbor() {
+  const after = Math.random() < .5, n = rand(after ? 1 : 2, after ? 99 : 100), ans = after ? n + 1 : n - 1;
+  return { kind: 'choice', text: `Số liền ${after ? 'sau' : 'trước'} của ${n} là số nào?`, say: `Số liền ${after ? 'sau' : 'trước'} của ${n} là số nào?`, board: () => h('div', { class: 'nline' }, after ? [String(n), h('span', { class: 'slot' }, '?')] : [h('span', { class: 'slot' }, '?'), String(n)]), options: sorted3([ans, n, after ? ans + 1 : ans - 1, ans + 10, ans - 10].filter(v => v >= 0 && v <= 100)), answer: ans, praise: `Số liền ${after ? 'sau' : 'trước'} của ${n} là ${ans}.` };
+}
+function qHundredRow() {
+  const r = rand(0, 9), start = r * 10 + 1, miss = start + rand(0, 9);
+  return { kind: 'choice', text: 'Số nào còn thiếu trong bảng?', say: 'Đây là một hàng trong bảng các số từ 1 đến 100. Số nào còn thiếu?', board: () => h('div', { class: 'hrow' }, Array.from({ length: 10 }, (_, i) => start + i === miss ? h('span', { class: 'slot' }, '?') : h('span', null, String(start + i)))), options: sorted3([miss, miss + 10 <= 100 ? miss + 10 : miss - 10, miss + 1 <= 100 && miss + 1 !== start + 10 ? miss + 1 : miss - 1].filter(v => v >= 1)), answer: miss, praise: `Số còn thiếu là ${miss}.` };
+}
+
+/* --- Chủ đề 7: độ dài --- */
+const PENCILS = [{ c: '#ff7a59', n: 'đỏ' }, { c: '#3fa7f5', n: 'xanh' }, { c: '#ffc93c', n: 'vàng' }, { c: '#a66cff', n: 'tím' }];
+function pencilSVG(units, c, unitPx = 34) {
+  const w = units * unitPx, H = 30;
+  return `<svg viewBox="0 0 ${w + 4} ${H}" width="${w + 4}" height="${H}" aria-hidden="true"><rect x="2" y="5" width="${Math.max(10, w - 26)}" height="20" rx="3" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><rect x="2" y="5" width="12" height="20" rx="3" fill="#f3a1b4" stroke="rgba(0,0,0,.25)" stroke-width="2"/><polygon points="${w - 24},5 ${w + 2},15 ${w - 24},25" fill="#f5d7a1" stroke="rgba(0,0,0,.25)" stroke-width="2"/><polygon points="${w - 6},12 ${w + 2},15 ${w - 6},18" fill="#17324a"/></svg>`;
+}
+function qLonger(mode) {
+  const k = mode.includes('est') ? 3 : 2, ps = shuffle(PENCILS).slice(0, k);
+  let lens; do { lens = Array.from({ length: k }, () => rand(3, 9)); } while (new Set(lens).size < k);
+  const wantLong = mode === 'longer' || mode === 'longest';
+  const idx = lens.indexOf(wantLong ? Math.max(...lens) : Math.min(...lens));
+  const q = { longer: 'dài hơn', shorter: 'ngắn hơn', longest: 'dài nhất', shortest: 'ngắn nhất' }[mode];
+  return { kind: 'choice', layout: 'rows', text: `Bút chì nào ${q}?`, say: `Bút chì nào ${q}?`, options: ps.map((p, i) => ({ label: svgNode(pencilSVG(lens[i], p.c)), value: i })), answer: idx, praise: `Bút chì ${ps[idx].n} ${q}.` };
+}
+function qTaller(mode) {
+  let a, b; do { a = rand(2, 6); b = rand(2, 6); } while (a === b);
+  const tall = mode === 'taller', ans = tall ? (a > b ? 0 : 1) : (a < b ? 0 : 1);
+  const tower = (n, c) => h('div', { class: 'tower' }, Array.from({ length: n }, () => h('i', { style: `background:${c}` })));
+  return { kind: 'choice', layout: 'cards', text: `Tháp nào ${tall ? 'cao hơn' : 'thấp hơn'}?`, say: `Tháp nào ${tall ? 'cao hơn' : 'thấp hơn'}?`, options: [{ label: tower(a, '#ff7a59'), value: 0 }, { label: tower(b, '#3fa7f5'), value: 1 }], answer: ans, praise: `Tháp ${ans === 0 ? 'màu cam' : 'màu xanh'} ${tall ? 'cao hơn' : 'thấp hơn'}.` };
+}
+function qMeasureBlocks() {
+  const n = rand(3, 9), p = pick(PENCILS);
+  return { kind: 'choice', text: 'Bút chì dài bằng mấy ô vuông?', say: 'Bút chì dài bằng mấy ô vuông?', board: () => h('div', { class: 'measure' }, svgNode(pencilSVG(n, p.c, 40)), h('div', { class: 'blocks' }, Array.from({ length: n }, () => h('i')))), options: numOpts(n, 1, 12), answer: n, praise: `Bút chì dài bằng ${n} ô vuông.` };
+}
+function rulerSVG(len, max, obj) {
+  const u = 30, x0 = 20, W = x0 * 2 + max * u;
+  let t = '';
+  for (let i = 0; i <= max; i++) { const x = x0 + i * u; t += `<line x1="${x}" y1="70" x2="${x}" y2="${i % 5 === 0 ? 90 : 84}" stroke="#17324a" stroke-width="2"/><text x="${x}" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#17324a">${i}</text>`; }
+  const w = len * u, c = obj.c;
+  const thing = obj.k === 'pencil'
+    ? `<rect x="${x0}" y="26" width="${w - 22}" height="22" rx="3" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><polygon points="${x0 + w - 22},26 ${x0 + w},37 ${x0 + w - 22},48" fill="#f5d7a1" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`
+    : `<rect x="${x0}" y="24" width="${w}" height="26" rx="8" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 ${W} 116" width="${W}" style="max-width:100%;height:auto" aria-hidden="true"><line x1="${x0}" y1="10" x2="${x0}" y2="64" stroke="#e8574a" stroke-width="2" stroke-dasharray="4 4"/><line x1="${x0 + w}" y1="10" x2="${x0 + w}" y2="64" stroke="#e8574a" stroke-width="2" stroke-dasharray="4 4"/>${thing}<rect x="${x0 - 12}" y="62" width="${max * u + 24}" height="50" rx="6" fill="#ffe08a" opacity=".55"/>${t}<text x="${W - 8}" y="80" text-anchor="end" font-size="13" font-weight="800" fill="#17324a">cm</text></svg>`;
+}
+function qRuler() {
+  const len = rand(2, 12), max = Math.max(10, len + 2), obj = pick([{ k: 'pencil', c: pick(PENCILS).c, n: 'Bút chì' }, { k: 'eraser', c: '#ff8fb1', n: 'Cục tẩy' }, { k: 'ribbon', c: '#43b866', n: 'Sợi ruy băng' }]);
+  return { kind: 'choice', text: `${obj.n} dài bao nhiêu xăng-ti-mét?`, say: `Đặt thước từ vạch số 0. ${obj.n} dài bao nhiêu xăng-ti-mét?`, board: () => h('div', { class: 'ruler', html: rulerSVG(len, max, obj) }), options: numOpts(len, 1, 15).map(o => ({ ...o, label: `${o.value} cm` })), answer: len, layout: 'words', praise: `${obj.n} dài ${len} xăng-ti-mét.` };
+}
+function qCmAdd() {
+  const add = Math.random() < .5, a = rand(2, 15), b = add ? rand(1, 20 - a) : rand(1, a), r = add ? a + b : a - b;
+  return { kind: 'choice', layout: 'words', text: `${a} cm ${add ? '+' : '−'} ${b} cm = ?`, say: `${a} xăng-ti-mét ${add ? 'cộng' : 'trừ'} ${b} xăng-ti-mét bằng bao nhiêu?`, board: () => exprEl(`${a} cm`, add ? '+' : '−', `${b} cm`, '=', '?'), options: numOpts(r, 0, 20).map(o => ({ ...o, label: `${o.value} cm` })), answer: r, slotText: `${r} cm`, praise: `${a} cm ${add ? 'cộng' : 'trừ'} ${b} cm bằng ${r} cm.` };
+}
+
+/* --- Chủ đề 8: cộng, trừ không nhớ trong phạm vi 100 (đặt tính) --- */
+function colEl(a, op, b) {
+  const d = n => String(n).padStart(2, ' ').split('');
+  const [a1, a0] = d(a), [b1, b0] = d(b);
+  return h('div', { class: 'colcalc' },
+    h('span'), h('span', null, a1.trim()), h('span', null, a0),
+    h('span', { class: 'op2' }, op), h('span', null, b1.trim()), h('span', null, b0),
+    h('div', { class: 'bar' }),
+    h('span'), h('span', { class: 'slot wide' }, '?'));
+}
+function qCol(op, kind) {
+  let a, b;
+  if (op === '+') {
+    const at = rand(1, 8), au = rand(0, 8);
+    if (kind === '21') { a = at * 10 + au; b = rand(1, 9 - au); }
+    else { const bt = rand(1, 9 - at), bu = rand(0, 9 - au); a = at * 10 + au; b = bt * 10 + bu; }
+  } else {
+    const at = rand(1, 9), au = rand(1, 9);
+    a = at * 10 + au;
+    if (kind === '21') b = rand(1, au); else { const bt = rand(1, at), bu = rand(0, au); b = bt * 10 + bu; }
+  }
+  const r = op === '+' ? a + b : a - b;
+  const wrong = op === '+' ? [r + 10, r - 10, kind === '21' ? a + b * 10 : r + 1] : [r + 10, r - 10, r + 1];
+  return {
+    kind: 'choice', text: `Tính: ${a} ${op === '+' ? '+' : '−'} ${b}`, say: `Đặt tính rồi tính. Tính hàng đơn vị trước, rồi hàng chục. ${a} ${op === '+' ? 'cộng' : 'trừ'} ${b} bằng bao nhiêu?`,
+    board: () => colEl(a, op === '+' ? '+' : '−', b), options: sorted3([r, ...shuffle(wrong.filter(v => v >= 0 && v <= 99 && v !== r))]), answer: r,
+    praise: `${a} ${op === '+' ? 'cộng' : 'trừ'} ${b} bằng ${r}.`,
+  };
+}
+const STORIES = [
+  (a, b) => ({ op: '+', t: `Lớp 1A có ${a} bạn nam và ${b} bạn nữ. Lớp có tất cả bao nhiêu bạn?` }),
+  (a, b) => ({ op: '+', t: `Vườn nhà Lan có ${a} cây cam và ${b} cây bưởi. Có tất cả bao nhiêu cây?` }),
+  (a, b) => ({ op: '-', t: `Mẹ mua ${a} quả trứng, đã dùng ${b} quả. Còn lại bao nhiêu quả trứng?` }),
+  (a, b) => ({ op: '-', t: `Thuyền có ${a} con cá, bán đi ${b} con. Còn lại bao nhiêu con cá?` }),
+];
+function qStory(op) {
+  const fs = STORIES.filter(f => f(1, 1).op === op), f = pick(fs);
+  let a, b;
+  if (op === '+') { const at = rand(1, 6), au = rand(0, 8); a = at * 10 + au; b = rand(1, 9 - at) * 10 + rand(0, 9 - au); }
+  else { const at = rand(3, 9), au = rand(1, 9); a = at * 10 + au; b = rand(1, at - 1) * 10 + rand(0, au); }
+  const r = op === '+' ? a + b : a - b, s = f(a, b);
+  return { kind: 'choice', text: s.t, say: s.t, board: () => exprEl(a, op === '+' ? '+' : '−', b, '=', '?'), options: sorted3([r, ...shuffle([r + 10, r - 10, r + 1].filter(v => v >= 0 && v <= 99))]), answer: r, praise: `${a} ${op === '+' ? 'cộng' : 'trừ'} ${b} bằng ${r}.` };
+}
+
+/* --- Chủ đề 9: giờ và lịch --- */
+function clockSVG(hr, size = 200) {
+  let nums = '';
+  for (let i = 1; i <= 12; i++) { const a = i * Math.PI / 6; nums += `<text x="${50 + 36 * Math.sin(a)}" y="${50 - 36 * Math.cos(a) + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#17324a">${i}</text>`; }
+  const a = (hr % 12) * Math.PI / 6;
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#ff7a59" stroke-width="5"/>${nums}<line x1="50" y1="50" x2="50" y2="18" stroke="#3fa7f5" stroke-width="3" stroke-linecap="round"/><line x1="50" y1="50" x2="${50 + 22 * Math.sin(a)}" y2="${50 - 22 * Math.cos(a)}" stroke="#17324a" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="50" r="3.5" fill="#17324a"/></svg>`;
+}
+function qClockRead() {
+  const hr = rand(1, 12), others = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(x => x !== hr)).slice(0, 2);
+  return { kind: 'choice', layout: 'words', text: 'Đồng hồ chỉ mấy giờ?', say: 'Kim dài chỉ số 12, kim ngắn chỉ số mấy? Đồng hồ chỉ mấy giờ?', board: () => h('div', { class: 'clockbox', html: clockSVG(hr, 220) }), options: [hr, ...others].sort((x, y) => x - y).map(v => ({ label: `${v} giờ`, value: v })), answer: hr, praise: `Kim ngắn chỉ số ${hr}, kim dài chỉ số 12. Đồng hồ chỉ ${hr} giờ.` };
+}
+function qClockPick() {
+  const hr = rand(1, 12), vals = [hr, ...shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(x => x !== hr)).slice(0, 2)];
+  return { kind: 'choice', layout: 'shapes', text: `Đồng hồ nào chỉ ${hr} giờ?`, say: `Đồng hồ nào chỉ ${hr} giờ?`, options: shuffle(vals).map(v => ({ label: svgNode(clockSVG(v, 140)), value: v })), answer: hr, praise: `Đồng hồ này chỉ ${hr} giờ.` };
+}
+const DAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+const WEEK = [1, 2, 3, 4, 5, 6, 0];
+function qDayNext() {
+  const today = rand(0, 6), next = Math.random() < .6, ans = (today + (next ? 1 : 6)) % 7;
+  const strip = () => h('div', { class: 'week' }, WEEK.map(d => h('span', { class: d === today ? 'today' : '' }, DAYS[d].replace('Thứ ', 'T. ').replace('Chủ nhật', 'CN'))));
+  const opts = [ans, ...shuffle([0, 1, 2, 3, 4, 5, 6].filter(d => d !== today && d !== ans)).slice(0, 2)];
+  return { kind: 'choice', layout: 'words', text: `Hôm nay là ${DAYS[today]}. ${next ? 'Ngày mai' : 'Hôm qua'} là thứ mấy?`, say: `Hôm nay là ${DAYS[today]}. ${next ? 'Ngày mai' : 'Hôm qua'} là thứ mấy?`, board: strip, options: shuffle(opts).map(d => ({ label: DAYS[d], value: d })), answer: ans, praise: `Hôm nay là ${DAYS[today]} thì ${next ? 'ngày mai' : 'hôm qua'} là ${DAYS[ans]}.` };
+}
+function qWeekFact() {
+  return { kind: 'choice', text: 'Một tuần lễ có mấy ngày?', say: 'Một tuần lễ có mấy ngày?', board: () => h('div', { class: 'week' }, WEEK.map(d => h('span', null, DAYS[d].replace('Thứ ', 'T. ').replace('Chủ nhật', 'CN')))), options: numOpts(7, 5, 9), answer: 7, praise: 'Một tuần lễ có 7 ngày: từ thứ Hai đến Chủ nhật.' };
+}
+const MONTHS = ['Tháng Một', 'Tháng Hai', 'Tháng Ba', 'Tháng Tư', 'Tháng Năm', 'Tháng Sáu', 'Tháng Bảy', 'Tháng Tám', 'Tháng Chín', 'Tháng Mười', 'Tháng Mười Một', 'Tháng Mười Hai'];
+function qCalendar() {
+  const m = rand(0, 11), d = rand(1, 28), wd = new Date(2026, m, d).getDay(), askDay = Math.random() < .5;
+  const sheet = () => h('div', { class: 'calsheet' }, h('div', { class: 'cal-m' }, MONTHS[m]), h('div', { class: 'cal-d' }, String(d)), h('div', { class: 'cal-w' }, DAYS[wd]));
+  if (askDay) return { kind: 'choice', text: 'Tờ lịch ghi ngày bao nhiêu?', say: 'Tờ lịch ghi ngày bao nhiêu?', board: sheet, options: sorted3([d, d + 10 <= 31 ? d + 10 : d - 10, d + 1]), answer: d, praise: `Tờ lịch ghi ngày ${d}, ${MONTHS[m].toLowerCase()}.` };
+  return { kind: 'choice', layout: 'words', text: 'Tờ lịch ghi thứ mấy?', say: 'Tờ lịch ghi thứ mấy?', board: sheet, options: shuffle([wd, (wd + 1) % 7, (wd + 3) % 7]).map(x => ({ label: DAYS[x], value: x })), answer: wd, praise: `Tờ lịch ghi ${DAYS[wd]}, ngày ${d}.` };
+}
+
+
 /* ================= curriculum (Toán 1, Kết nối tri thức với cuộc sống) ================= */
 const TOPICS = [
   { n: 1, name: 'Các số từ 0 đến 10', icon: '🔢', grass: '#43b866', lessons: [
-    { id: 'b1', no: 1, title: 'Các số 0, 1, 2, 3, 4, 5', sticker: '🐬', gen: () => [qCount(1, 5), qCount(1, 5), qPickGroup(1, 5), qCount(0, 0), qFill(1, 5), qListen(0, 5), qCount(2, 5), qFill(2, 5)] },
-    { id: 'b2', no: 2, title: 'Các số 6, 7, 8, 9, 10', sticker: '🦀', gen: () => [qCount(6, 10), qCount(6, 10), qPickGroup(6, 10), qFill(6, 8), qListen(6, 10), qCount(6, 10), qFill(6, 9), qPickGroup(6, 10)] },
-    { id: 'b3', no: 3, title: 'Nhiều hơn, ít hơn, bằng nhau', sticker: '🐙', gen: () => shuffle(['more', 'less', 'equal', 'more', 'less', 'equal']).map(qMoreLess) },
-    { id: 'b4', no: 4, title: 'So sánh số', sticker: '🐳', gen: () => [qCompare(true), qCompare(true), qCompare(true), qCompare(true), qCompare(false), qCompare(false)] },
-    { id: 'b5', no: 5, title: 'Mấy và mấy', sticker: '🦑', gen: () => Array.from({ length: 6 }, qSplit) },
-    { id: 'b6', no: 6, title: 'Luyện tập chung', sticker: '🐠', gen: () => shuffle([qCount(0, 10), qFill(3, 8), qMoreLess(pick(['more', 'less'])), qCompare(true), qCompare(false), qSplit(), qListen(0, 10), qPickGroup(1, 10)]) },
+    { id: 'b1', no: 1, title: 'Các số 0, 1, 2, 3, 4, 5', sticker: '🐬', goal: 'Bé đếm đồ vật và nhận biết các số từ 0 đến 5.', gen: () => [qCount(1, 5), qCount(1, 5), qPickGroup(1, 5), qCount(0, 0), qFill(1, 5), qListen(0, 5), qCount(2, 5), qFill(2, 5)] },
+    { id: 'b2', no: 2, title: 'Các số 6, 7, 8, 9, 10', sticker: '🦀', goal: 'Bé đếm đồ vật và nhận biết các số từ 6 đến 10.', gen: () => [qCount(6, 10), qCount(6, 10), qPickGroup(6, 10), qFill(6, 8), qListen(6, 10), qCount(6, 10), qFill(6, 9), qPickGroup(6, 10)] },
+    { id: 'b3', no: 3, title: 'Nhiều hơn, ít hơn, bằng nhau', sticker: '🐙', goal: 'Bé ghép cặp để biết nhóm nào nhiều hơn, ít hơn hay bằng nhau.', gen: () => shuffle(['more', 'less', 'equal', 'more', 'less', 'equal']).map(qMoreLess) },
+    { id: 'b4', no: 4, title: 'So sánh số', sticker: '🐳', goal: 'Bé so sánh hai số và chọn dấu lớn hơn, bé hơn, bằng.', gen: () => [qCompare(true), qCompare(true), qCompare(true), qCompare(true), qCompare(false), qCompare(false)] },
+    { id: 'b5', no: 5, title: 'Mấy và mấy', sticker: '🦑', goal: 'Bé tách một số thành hai phần, ví dụ 5 gồm 2 và 3.', gen: () => Array.from({ length: 6 }, qSplit) },
+    { id: 'b6', no: 6, title: 'Luyện tập chung', sticker: '🐠', goal: 'Bé ôn lại cả chủ đề: đếm, so sánh và tách số.', gen: () => shuffle([qCount(0, 10), qFill(3, 8), qMoreLess(pick(['more', 'less'])), qCompare(true), qCompare(false), qSplit(), qListen(0, 10), qPickGroup(1, 10)]) },
   ] },
   { n: 2, name: 'Làm quen với một số hình phẳng', icon: '🔺', grass: '#ffb84d', lessons: [
-    { id: 'b7', no: 7, title: 'Hình vuông, hình tròn, hình tam giác, hình chữ nhật', sticker: '🦜', gen: () => [...shuffle(SHAPE_KEYS).map(qShapeFind), qSort(), qShapeCount(), qShapeCount()] },
-    { id: 'b8', no: 8, title: 'Thực hành lắp ghép, xếp hình', sticker: '🦩', gen: () => shuffle(PUZZLES).map(qPuzzle) },
-    { id: 'b9', no: 9, title: 'Luyện tập chung', sticker: '🐧', gen: () => shuffle([qShapeFind(pick(SHAPE_KEYS)), qShapeFind(pick(SHAPE_KEYS)), qShapeCount(), qShapeCount(), qSort(), qPuzzle(pick(PUZZLES))]) },
+    { id: 'b7', no: 7, title: 'Hình vuông, hình tròn, hình tam giác, hình chữ nhật', sticker: '🦜', goal: 'Bé nhận ra và gọi đúng tên bốn hình phẳng.', gen: () => [...shuffle(SHAPE_KEYS).map(qShapeFind), qSort(), qShapeCount(), qShapeCount()] },
+    { id: 'b8', no: 8, title: 'Thực hành lắp ghép, xếp hình', sticker: '🦩', goal: 'Bé kéo các hình để ghép thành con vật, ngôi nhà.', gen: () => shuffle(PUZZLES).map(qPuzzle) },
+    { id: 'b9', no: 9, title: 'Luyện tập chung', sticker: '🐧', goal: 'Bé ôn lại tên hình, đếm hình và xếp hình.', gen: () => shuffle([qShapeFind(pick(SHAPE_KEYS)), qShapeFind(pick(SHAPE_KEYS)), qShapeCount(), qShapeCount(), qSort(), qPuzzle(pick(PUZZLES))]) },
   ] },
   { n: 3, name: 'Phép cộng, phép trừ trong phạm vi 10', icon: '➕', grass: '#a66cff', lessons: [
-    { id: 'b10', no: 10, title: 'Phép cộng trong phạm vi 10', sticker: '🦭', gen: () => [qAddPic(), qAddPic(), qAddExpr(), qAddPic(), qAddExpr(), qAddPic(), qAddExpr()] },
-    { id: 'b11', no: 11, title: 'Phép trừ trong phạm vi 10', sticker: '🦈', gen: () => [qSubPic(), qSubPic(), qSubExpr(), qSubPic(), qSubExpr(), qSubPic(), qSubExpr()] },
-    { id: 'b12', no: 12, title: 'Bảng cộng, bảng trừ trong phạm vi 10', soon: true },
-    { id: 'b13', no: 13, title: 'Luyện tập chung', soon: true },
+    { id: 'b10', no: 10, title: 'Phép cộng trong phạm vi 10', sticker: '🦭', goal: 'Bé gộp hai nhóm lại và tính phép cộng.', gen: () => [qAddPic(), qAddPic(), qAddExpr(), qAddPic(), qAddExpr(), qAddPic(), qAddExpr()] },
+    { id: 'b11', no: 11, title: 'Phép trừ trong phạm vi 10', sticker: '🦈', goal: 'Bé bớt đi một số đồ vật và tính phép trừ.', gen: () => [qSubPic(), qSubPic(), qSubExpr(), qSubPic(), qSubExpr(), qSubPic(), qSubExpr()] },
+    { id: 'b12', no: 12, title: 'Bảng cộng, bảng trừ trong phạm vi 10', sticker: '🐡', goal: 'Bé thuộc bảng cộng, bảng trừ và tìm số còn thiếu.', gen: () => shuffle([qAddExpr(), qSubExpr(), qMissing('+'), qMissing('-'), qAddExpr(), qSubExpr(), qMissing('+'), qMissing('-')]) },
+    { id: 'b13', no: 13, title: 'Luyện tập chung', sticker: '🐚', goal: 'Bé ôn cộng, trừ và so sánh kết quả phép tính.', gen: () => shuffle([qAddPic(), qSubPic(), qAddExpr(), qSubExpr(), qMissing(pick(['+', '-'])), qCmpExpr(), qCmpExpr(), qCmpExpr()]) },
   ] },
-  { n: 4, name: 'Làm quen với một số hình khối', icon: '🧊', grass: '#3fa7f5', soon: true },
-  { n: 6, name: 'Các số đến 100', icon: '💯', grass: '#ff6fae', soon: true },
-  { n: 7, name: 'Độ dài và đo độ dài', icon: '📏', grass: '#43b866', soon: true },
-  { n: 8, name: 'Phép cộng, phép trừ (không nhớ) trong phạm vi 100', icon: '🧮', grass: '#ffb84d', soon: true },
-  { n: 9, name: 'Thời gian. Giờ và lịch', icon: '🕒', grass: '#a66cff', soon: true },
+  { n: 4, name: 'Làm quen với một số hình khối', icon: '🧊', grass: '#3fa7f5', lessons: [
+    { id: 'b14', no: 14, title: 'Khối lập phương, khối hộp chữ nhật', sticker: '🦞', goal: 'Bé nhận ra khối lập phương, khối hộp chữ nhật và đồ vật có dạng đó.', gen: () => shuffle([qSolidFind('lp'), qSolidFind('hcn'), qSolidFind('lp'), qSolidFind('hcn'), qSolidObject('lp'), qSolidObject('hcn'), qSolidCount(), qSolidCount()]) },
+    { id: 'b15', no: 15, title: 'Vị trí, định hướng trong không gian', sticker: '🦐', goal: 'Bé biết trên, dưới, ở giữa, bên trái, bên phải.', gen: () => shuffle([qShelf(), qShelf(), qRow(), qRow(), qRow(), qAboveBelow(), qAboveBelow()]) },
+    { id: 'b16', no: 16, title: 'Luyện tập chung', sticker: '🦦', goal: 'Bé ôn hình khối và vị trí của đồ vật.', gen: () => shuffle([qSolidFind(pick(['lp', 'hcn'])), qSolidObject(pick(['lp', 'hcn'])), qSolidCount(), qShelf(), qRow(), qAboveBelow(), qShapeFind(pick(SHAPE_KEYS))]) },
+  ] },
+  { n: 6, name: 'Các số đến 100', icon: '💯', grass: '#ff6fae', lessons: [
+    { id: 'b21', no: 21, title: 'Số có hai chữ số', sticker: '🐋', goal: 'Bé đếm theo chục và đơn vị, đọc và viết số có hai chữ số.', gen: () => shuffle([qTensCount(11, 39), qTensCount(20, 59), qTensCount(40, 99), qNumWord(), qNumWord(), qTensOnes(), qTensOnes()]) },
+    { id: 'b22', no: 22, title: 'So sánh số có hai chữ số', sticker: '🦔', goal: 'Bé so sánh hàng chục trước, rồi so sánh hàng đơn vị.', gen: () => shuffle([qCmp2(), qCmp2(), qCmp2(), qCmp2(), qMaxMin(), qMaxMin(), qCmp2()]) },
+    { id: 'b23', no: 23, title: 'Bảng các số từ 1 đến 100', sticker: '🐸', goal: 'Bé tìm số còn thiếu, số liền trước và số liền sau.', gen: () => shuffle([qHundredRow(), qHundredRow(), qHundredRow(), qNeighbor(), qNeighbor(), qNeighbor(), qNeighbor()]) },
+    { id: 'b24', no: 24, title: 'Luyện tập chung', sticker: '🦢', goal: 'Bé ôn đọc, viết, so sánh các số đến 100.', gen: () => shuffle([qTensCount(), qNumWord(), qTensOnes(), qCmp2(), qMaxMin(), qNeighbor(), qHundredRow(), qCmp2()]) },
+  ] },
+  { n: 7, name: 'Độ dài và đo độ dài', icon: '📏', grass: '#43b866', lessons: [
+    { id: 'b25', no: 25, title: 'Dài hơn, ngắn hơn', sticker: '🐊', goal: 'Bé so sánh đồ vật nào dài hơn, ngắn hơn, cao hơn, thấp hơn.', gen: () => shuffle([qLonger('longer'), qLonger('shorter'), qLonger('longest'), qLonger('shortest'), qTaller('taller'), qTaller('shorter'), qLonger('longer')]) },
+    { id: 'b26', no: 26, title: 'Đơn vị đo độ dài', sticker: '🦥', goal: 'Bé đo bằng ô vuông và bằng thước có vạch xăng-ti-mét.', gen: () => shuffle([qMeasureBlocks(), qMeasureBlocks(), qMeasureBlocks(), qRuler(), qRuler(), qRuler(), qCmAdd()]) },
+    { id: 'b27', no: 27, title: 'Thực hành ước lượng và đo độ dài', sticker: '🦒', goal: 'Bé đặt thước từ vạch 0 để đo, rồi cộng trừ số đo.', gen: () => shuffle([qRuler(), qRuler(), qRuler(), qRuler(), qCmAdd(), qCmAdd(), qMeasureBlocks()]) },
+    { id: 'b28', no: 28, title: 'Luyện tập chung', sticker: '🦓', goal: 'Bé ôn so sánh độ dài và đo bằng thước.', gen: () => shuffle([qLonger(pick(['longer', 'shorter'])), qLonger(pick(['longest', 'shortest'])), qTaller(pick(['taller', 'shorter'])), qMeasureBlocks(), qRuler(), qRuler(), qCmAdd()]) },
+  ] },
+  { n: 8, name: 'Phép cộng, phép trừ (không nhớ) trong phạm vi 100', icon: '🧮', grass: '#ffb84d', lessons: [
+    { id: 'b29', no: 29, title: 'Phép cộng số có hai chữ số với số có một chữ số', sticker: '🦁', goal: 'Bé đặt tính: cộng hàng đơn vị trước, rồi hạ hàng chục.', gen: () => [qCol('+', '21'), qCol('+', '21'), qCol('+', '21'), qCol('+', '21'), qCol('+', '21'), qCol('+', '21')] },
+    { id: 'b30', no: 30, title: 'Phép cộng số có hai chữ số với số có hai chữ số', sticker: '🐯', goal: 'Bé cộng hàng đơn vị với đơn vị, hàng chục với chục.', gen: () => [qCol('+', '22'), qCol('+', '22'), qCol('+', '22'), qCol('+', '22'), qCol('+', '22'), qStory('+')] },
+    { id: 'b31', no: 31, title: 'Phép trừ số có hai chữ số cho số có một chữ số', sticker: '🐼', goal: 'Bé đặt tính: trừ hàng đơn vị trước, rồi hạ hàng chục.', gen: () => [qCol('-', '21'), qCol('-', '21'), qCol('-', '21'), qCol('-', '21'), qCol('-', '21'), qCol('-', '21')] },
+    { id: 'b32', no: 32, title: 'Phép trừ số có hai chữ số cho số có hai chữ số', sticker: '🐨', goal: 'Bé trừ hàng đơn vị với đơn vị, hàng chục với chục.', gen: () => [qCol('-', '22'), qCol('-', '22'), qCol('-', '22'), qCol('-', '22'), qCol('-', '22'), qStory('-')] },
+    { id: 'b33', no: 33, title: 'Luyện tập chung', sticker: '🦊', goal: 'Bé ôn cộng, trừ và giải bài toán có lời văn.', gen: () => shuffle([qCol('+', '21'), qCol('+', '22'), qCol('-', '21'), qCol('-', '22'), qStory('+'), qStory('-'), qCol(pick(['+', '-']), '22')]) },
+  ] },
+  { n: 9, name: 'Thời gian. Giờ và lịch', icon: '🕒', grass: '#a66cff', lessons: [
+    { id: 'b34', no: 34, title: 'Xem giờ đúng trên đồng hồ', sticker: '🐰', goal: 'Bé xem giờ đúng: kim dài chỉ số 12, kim ngắn chỉ giờ.', gen: () => shuffle([qClockRead(), qClockRead(), qClockRead(), qClockPick(), qClockPick(), qClockPick()]) },
+    { id: 'b35', no: 35, title: 'Các ngày trong tuần', sticker: '🦉', goal: 'Bé biết một tuần có 7 ngày, hôm qua, hôm nay, ngày mai.', gen: () => shuffle([qWeekFact(), qDayNext(), qDayNext(), qDayNext(), qDayNext(), qDayNext()]) },
+    { id: 'b36', no: 36, title: 'Thực hành xem lịch và giờ', sticker: '🐝', goal: 'Bé đọc tờ lịch: ngày mấy, thứ mấy, và xem giờ.', gen: () => shuffle([qCalendar(), qCalendar(), qCalendar(), qCalendar(), qClockRead(), qClockPick()]) },
+    { id: 'b37', no: 37, title: 'Luyện tập chung', sticker: '🦄', goal: 'Bé ôn xem đồng hồ, ngày trong tuần và tờ lịch.', gen: () => shuffle([qClockRead(), qClockPick(), qDayNext(), qDayNext(), qWeekFact(), qCalendar(), qCalendar()]) },
+  ] },
 ];
 const playable = t => (t.lessons || []).filter(l => !l.soon);
 const ALL_LESSONS = TOPICS.flatMap(t => playable(t).map(l => ({ t, l })));
@@ -820,16 +1212,29 @@ let screenName = 'map';
 function toast(msg) { const t = h('div', { class: 'toast', role: 'status' }, msg); document.body.append(t); setTimeout(() => t.remove(), 2200); }
 function renderTop() {
   topbar.hidden = screenName === 'level' || screenName === 'result';
+  document.body.classList.toggle('playing', topbar.hidden);
   topbar.replaceChildren(...[
     h('div', { class: 'brand' }, h('div', null, h('b', null, 'Đảo Toán Rùa Bi'), h('small', null, 'Toán 1 · Kết nối tri thức với cuộc sống'))),
     screenName !== 'map' ? h('button', { class: 'pill', type: 'button', onclick: () => go('map') }, h('span', { class: 'ic' }, '🗺️'), h('span', { class: 'lbl' }, 'Bản đồ')) : null,
     h('span', { class: 'pill', title: 'Tổng số sao', 'data-tour': 'stars' }, h('span', { class: 'ic' }, '⭐'), String(totalStars())),
     h('button', { class: 'pill', type: 'button', 'data-tour': 'stickers', onclick: () => go('stickers') }, h('span', { class: 'ic' }, '📒'), String(store.stickers.length)),
     h('button', { class: 'pill quiet', type: 'button', 'data-tour': 'sound', 'aria-label': store.settings.voice ? 'Tắt tiếng' : 'Bật tiếng', onclick: () => { store.settings.voice = store.settings.sfx = !(store.settings.voice || store.settings.sfx); if (!store.settings.voice) hush(); save(); renderTop(); } }, h('span', { class: 'ic' }, (store.settings.voice || store.settings.sfx) ? '🔊' : '🔇')),
+    canFull() ? h('button', { class: 'pill quiet', type: 'button', 'aria-label': isFull() ? 'Thoát toàn màn hình' : 'Toàn màn hình', onclick: toggleFull }, h('span', { class: 'ic' }, isFull() ? '🗗' : '⛶')) : null,
     h('button', { class: 'pill tourbtn' + (store.settings.tourDone ? '' : ' blink'), type: 'button', 'aria-label': 'Hướng dẫn', onclick: () => startTour(0) }, h('span', { class: 'ic' }, '❓'), h('span', { class: 'lbl' }, 'Hướng dẫn')),
     h('button', { class: 'pill quiet', type: 'button', 'data-tour': 'parent', 'aria-label': 'Phụ huynh', onclick: () => go('parent') }, h('span', { class: 'ic' }, '👪'), h('span', { class: 'lbl' }, 'Phụ huynh')),
   ].filter(Boolean));
 }
+const isStandalone = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+const canFull = () => !isStandalone() && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function toggleFull() {
+  const d = document, el = d.documentElement;
+  try {
+    if (isFull()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(() => {}); }
+  } catch (e) {}
+}
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { if (!topbar.hidden) renderTop(); }));
 function clearFx() { document.querySelectorAll('.confetti').forEach(c => c.remove()); }
 function go(name, arg) {
   hush(); clearFx(); screenName = name; renderTop();
@@ -861,7 +1266,7 @@ const TOUR = [
   { sel: '.island', title: 'Bản đồ đảo', html: '<p>Mỗi hòn đảo là một <b>chủ đề</b> trong sách. Chạm vào đảo để xem các bài. Đảo đang sáng là đảo nên học tiếp.</p>' },
   { title: 'Chơi một bài', html: '<p>Mỗi bài dài <b>3–5 phút</b>, khoảng 6–8 câu. Rùa Bi đọc đề, bấm <b>🔊</b> để nghe lại.</p><p>Bé chạm vào đáp án, hoặc kéo thả đồ vật. Nếu sai 2 lần, đáp án đúng sẽ nhấp nháy để gợi ý.</p>' },
   { sel: '[data-tour="stars"]', title: 'Sao', html: '<p>Xong mỗi bài bé được tối đa <b>3 sao</b>. Chơi lại để được thêm sao.</p>' },
-  { sel: '[data-tour="stickers"]', title: 'Sổ sticker', html: '<p>Mỗi bài hoàn thành tặng bé một <b>sticker</b> con vật biển. Chạm để xem sổ sticker.</p>' },
+  { sel: '[data-tour="stickers"]', title: 'Sổ sticker', html: '<p>Mỗi bài hoàn thành tặng bé một <b>sticker</b> con vật. Chạm để xem sổ sticker.</p>' },
   { sel: '[data-tour="sound"]', title: 'Âm thanh', html: '<p>Bật hoặc tắt giọng đọc và âm thanh. Nếu không nghe thấy giọng đọc, xem phần Cài đặt trong trang Phụ huynh.</p>' },
   { sel: '[data-tour="parent"]', title: 'Góc phụ huynh', html: '<p>Ba mẹ đăng nhập để <b>lưu tiến độ lên máy chủ</b> và xem thống kê: thời gian học, tỉ lệ đúng, bài cần luyện thêm.</p>' },
   { title: 'Lưu game ra màn hình chính', html: () => installHtml(), install: true },
@@ -967,10 +1372,20 @@ function renderIsland(s, t) {
 
 /* ================= level engine ================= */
 let lv = null;
-const TRY_AGAIN = ['Chưa đúng rồi, bé thử lại nhé!', 'Gần đúng rồi, thử lại nào!', 'Không sao, bé thử lần nữa nhé!'];
+const TRY_AGAIN = ['Chưa đúng rồi, bé thử lại nhé!', 'Gần đúng rồi, thử lại nào!', 'Không sao đâu, bé thử lần nữa nhé!', 'Bé nhìn kỹ lại một chút nhé!', 'Sai cũng không sao, mình cùng thử lại nào!'];
+const HINT_AGAIN = ['Rùa Bi gợi ý cho bé rồi đó, đáp án đang nhấp nháy!', 'Bé xem ô đang nhấp nháy nhé!'];
+const PRAISE = ['Đúng rồi!', 'Giỏi quá!', 'Tuyệt vời!', 'Bé giỏi lắm!', 'Hoan hô bé!', 'Chính xác!', 'Xuất sắc!', 'Bé làm tốt lắm!', 'Đúng rồi, bé thông minh quá!', 'Siêu quá!'];
+const PRAISE_RETRY = ['Đúng rồi! Bé đã cố gắng thử lại, giỏi lắm!', 'Đúng rồi! Kiên trì là giỏi nhất!', 'Đúng rồi! Bé không bỏ cuộc, tuyệt quá!'];
+const STREAK = { 3: 'Ba câu đúng liền rồi!', 5: 'Năm câu đúng liền! Bé siêu quá!', 8: 'Tám câu đúng liền! Bé là nhà toán học nhí!' };
+function praiseLine(q) {
+  const core = q.praise.replace(/^(Đúng rồi|Giỏi quá|Tuyệt vời|Tuyệt quá)! /, '');
+  const head = lv.qMiss ? pick(PRAISE_RETRY) : pick(PRAISE);
+  const streak = !lv.qMiss && STREAK[lv.streak] ? ' ' + STREAK[lv.streak] : '';
+  return `${head} ${core}${streak}`;
+}
 function startLesson(t, l) {
   hush(); clearFx(); screenName = 'level'; renderTop();
-  lv = { t, l, qs: l.gen(), i: 0, mistakes: 0, firstTry: 0, t0: Date.now() };
+  lv = { t, l, qs: l.gen(), i: 0, mistakes: 0, firstTry: 0, streak: 0, t0: Date.now() };
   const root = h('div', { class: 'level' });
   const m = mascotEl();
   const bubble = h('div', { class: 'bubble', 'aria-live': 'polite' });
@@ -979,13 +1394,30 @@ function startLesson(t, l) {
     h('div', { class: 'lv-top' },
       h('button', { class: 'round', type: 'button', 'aria-label': 'Thoát bài', onclick: () => go('island', t) }, '✕'),
       dots,
-      h('button', { class: 'round', type: 'button', 'aria-label': 'Nghe lại', onclick: () => speak(lv.qs[lv.i].say) }, '🔊')),
+      h('button', { class: 'round', type: 'button', 'aria-label': 'Nghe lại', onclick: () => speak(lv.intro ? lv.l.goal : lv.qs[lv.i].say) }, '🔊')),
     h('div', { class: 'lv-prompt' }, m, bubble),
     h('div', { class: 'stage' }));
   main.replaceChildren(root);
   Object.assign(lv, { root, m, bubble, dots, stage: $('.stage', root) });
-  m.addEventListener('click', () => speak(lv.qs[lv.i].say));
-  showQ();
+  m.addEventListener('click', () => speak(lv.intro ? l.goal : lv.qs[lv.i].say));
+  showIntro();
+}
+function showIntro() {
+  const { t, l, qs } = lv;
+  lv.intro = true;
+  lv.dots.replaceChildren(...qs.map(() => h('i')));
+  const hello = `Bài ${l.no}: ${l.title}.`;
+  lv.bubble.textContent = hello;
+  const start = h('button', { class: 'btn main big', type: 'button', onclick: () => { lv.intro = false; showQ(); } }, 'Bắt đầu ▶');
+  lv.stage.replaceChildren(h('div', { class: 'fit' }, h('div', { class: 'intro' },
+    h('div', { class: 'intro-tag' }, `Chủ đề ${t.n} · Bài ${l.no}`),
+    h('h2', null, l.title),
+    h('p', { class: 'intro-goal' }, '🎯 ', l.goal),
+    h('div', { class: 'intro-meta' }, h('span', null, `📝 ${qs.length} câu`), h('span', null, '⏱️ khoảng 3–5 phút'), h('span', null, `🎁 sticker ${l.sticker}`)),
+    start)));
+  requestAnimationFrame(fitStage);
+  speak(`${hello} ${l.goal} Bé bấm Bắt đầu nhé!`);
+  start.focus();
 }
 function showQ() {
   const q = lv.qs[lv.i];
@@ -999,25 +1431,33 @@ function showQ() {
 function miss(msg) {
   lv.mistakes++; lv.qMiss++;
   sfx.bad(); react(lv.m, 'sad');
-  const say = msg || pick(TRY_AGAIN);
+  lv.streak = 0;
+  const say = msg || (lv.qMiss >= 2 ? pick(HINT_AGAIN) : pick(TRY_AGAIN));
   lv.bubble.textContent = say; speak(say);
 }
 function win(q) {
   if (lv.locked) return;
   lv.locked = true;
-  if (lv.qMiss === 0) lv.firstTry++;
+  if (lv.qMiss === 0) { lv.firstTry++; lv.streak++; }
   sfx.good(); react(lv.m, 'happy');
-  lv.bubble.textContent = q.praise; speak(q.praise);
-  lv.stage.querySelectorAll('.slot').forEach(sl => { sl.textContent = String(q.answer); sl.classList.add('filled'); });
-  const cur = lv;
-  setTimeout(() => {
-    if (lv !== cur || screenName !== 'level') return;
-    lv.i++;
+  const line = praiseLine(q);
+  lv.bubble.textContent = line;
+  lv.stage.querySelectorAll('.slot').forEach(sl => { sl.textContent = String(q.slotText ?? q.answer); sl.classList.add('filled'); });
+  const cur = lv, t0 = Date.now();
+  let moved = false;
+  const advance = () => {
+    if (moved || lv !== cur || screenName !== 'level') return;
+    moved = true; lv.i++;
     if (lv.i >= lv.qs.length) finish(); else showQ();
-  }, 2100);
+  };
+  // move on when Rùa Bi finishes the praise (at least 1.6 s), or after a fallback delay
+  const talking = speak(line, () => setTimeout(advance, Math.max(300, 1600 - (Date.now() - t0))));
+  setTimeout(advance, talking ? 5000 : 2100);
 }
 function runChoice(q, stage) {
-  if (q.board) stage.append(h('div', { class: 'board' }, q.board()));
+  const box = h('div', { class: 'fit' });
+  stage.append(box);
+  if (q.board) box.append(h('div', { class: 'board' }, q.board()));
   const opts = h('div', { class: 'options ' + (q.layout || 'nums') });
   let right = null;
   q.options.forEach(o => {
@@ -1030,8 +1470,27 @@ function runChoice(q, stage) {
     });
     opts.append(b);
   });
-  stage.append(opts);
+  box.append(opts);
+  requestAnimationFrame(fitStage);
 }
+/* auto-fit: scale the question (picture + answer buttons) to use the whole board on any screen,
+   growing on big iPads and shrinking on small phones so nothing needs scrolling */
+function fitStage() {
+  const st = lv && lv.stage, box = st && st.querySelector('.fit');
+  if (!box || !st.isConnected) return;
+  const fits = () => st.scrollHeight <= st.clientHeight + 1 && st.scrollWidth <= st.clientWidth + 1;
+  const set = z => { box.style.zoom = z === 1 ? '' : String(z); };
+  const board = box.querySelector('.board');
+  if (board) board.style.zoom = '';
+  let z = 1; set(1);
+  if (fits()) { while (z < 1.6) { set(z + .05); if (!fits()) break; z = Math.round((z + .05) * 100) / 100; } set(z); return; }
+  // too big: shrink the picture first, keep answer buttons big for small fingers
+  let bz = 1;
+  while (board && !fits() && bz > .75) { bz = Math.round((bz - .05) * 100) / 100; board.style.zoom = String(bz); }
+  while (!fits() && z > .7) { z = Math.round((z - .05) * 100) / 100; set(z); }
+}
+let fitT = 0;
+addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => screenName === 'level' && fitStage(), 120); });
 
 /* drag helper: moves the element with the finger; onDrop(x,y) returns true when it was accepted */
 function draggable(el, { onDrop, onTap, onMove }) {
@@ -1183,25 +1642,32 @@ function finish() {
   store.history.push(row); store.pending.push(row);
   const newSticker = !store.stickers.includes(l.sticker);
   if (newSticker) store.stickers.push(l.sticker);
+  const islandDone = newSticker && playable(t).every(x => best(x.id) > 0);
   save();
   screenName = 'result'; renderTop();
   sfx.win(); confetti();
   const pl = playable(t); const nxt = pl[pl.indexOf(l) + 1];
   const m = mascotEl();
-  const say = stars === 3 ? 'Tuyệt vời! Bé được ba sao!' : stars === 2 ? 'Giỏi lắm! Bé được hai sao!' : 'Bé đã hoàn thành bài! Chơi lại để được thêm sao nhé!';
+  const title = stars === 3 ? pick(['Tuyệt vời!', 'Xuất sắc!', 'Bé siêu quá!']) : stars === 2 ? pick(['Giỏi lắm!', 'Bé làm tốt lắm!']) : 'Bé đã cố gắng!';
+  const say = stars === 3 ? `${title} Bé được ba sao! Rùa Bi tự hào về bé lắm!`
+    : stars === 2 ? `${title} Bé được hai sao! Chơi lại để lấy đủ ba sao nhé!`
+    : `${title} Bé đã hoàn thành bài ${l.no}. Mỗi lần chơi lại bé sẽ giỏi hơn đó!`;
+  const isl = islandDone ? `Bé đã đi hết đảo ${t.n}: ${t.name}!` : '';
   const s = h('div', { class: 'screen' }, h('div', { class: 'result' },
     h('div', { class: 'card' }, m,
-      h('h2', null, `Xong Bài ${l.no}!`),
-      h('div', { style: 'font-weight:800;color:var(--ink-soft)' }, l.title),
+      h('h2', null, title),
+      h('div', { style: 'font-weight:800;color:var(--ink-soft)' }, `Xong Bài ${l.no}: ${l.title}`),
       h('div', { class: 'bigstars', 'aria-label': `${stars} sao` }, [0, 1, 2].map(i => h('span', { class: i < stars ? '' : 'star-off' }, '⭐'))),
+      h('div', { class: 'res-line' }, `Đúng ngay lần đầu ${firstTry}/${qs.length} câu`),
       newSticker ? h('div', null, h('div', { class: 'got-stk' }, l.sticker), h('div', { style: 'font-weight:800' }, 'Bé nhận được sticker mới!')) : null,
+      isl ? h('div', { class: 'isl-done' }, '🏝️🏆 ', isl) : null,
       h('div', { class: 'btns' },
         h('button', { class: 'btn', type: 'button', onclick: () => startLesson(t, l) }, '↻ Chơi lại'),
         nxt ? h('button', { class: 'btn main', type: 'button', onclick: () => startLesson(t, nxt) }, `Bài ${nxt.no} ▶`) : null,
         h('button', { class: nxt ? 'btn' : 'btn main', type: 'button', onclick: () => go('island', t) }, '🏝️ Về đảo')))));
   main.replaceChildren(s);
   react(m, 'happy');
-  speak(say + (newSticker ? ' Bé nhận được một sticker mới.' : ''));
+  speak(say + (newSticker ? ' Bé nhận được một sticker mới.' : '') + (isl ? ' Hoan hô! ' + isl : ''));
   sync();
   lv = { locked: true };
 }
